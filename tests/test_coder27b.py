@@ -63,3 +63,29 @@ def test_the_phase1_evaluation_and_the_coordinator_use_the_same_coder(monkeypatc
     except tools.CodingFailed:
         pass
     assert len(MedDRADictionary.default()) <= 200  # the subset: the term list fits the prompt
+
+
+def test_the_demo_with_the_27b_coder_does_not_load_the_1_7b(monkeypatch):
+    """make coordinador-web sets ARCA_MEDDRA_CODER=27b: the warm-up must not ask for the GPU."""
+    import sys
+    import types
+
+    import agent.react_agent as ra
+    from coordinator.agent import warm_up
+
+    def no_gpu():
+        raise AssertionError("the 1.7B must not be loaded")
+
+    fake = types.ModuleType("rlm.inference")  # the real one needs `datasets` and a GPU
+    fake.ReasoningModel = types.SimpleNamespace(from_env=no_gpu)
+    monkeypatch.setitem(sys.modules, "rlm.inference", fake)
+    monkeypatch.setattr(ra, "_RLM", None)
+    monkeypatch.setenv("ARCA_MEDDRA_CODER", "27b")
+    warm_up("sin_rag")
+    assert ra._RLM is None
+    monkeypatch.setenv("ARCA_MEDDRA_CODER", "1.7b")
+    try:
+        warm_up("sin_rag")
+        raise RuntimeError("with the 1.7B coder the warm-up must load it")
+    except AssertionError:
+        pass

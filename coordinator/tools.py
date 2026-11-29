@@ -86,12 +86,10 @@ def rlm_coder(text: str, attempts: int = 2) -> str:
     2026-11-23 its reasoning ("<think> Okay, let's tackle…") was stored as MedDRA terms. Now a
     completion without ``<answer>`` is retried once (the model samples) and then reported as
     a failure, never as terms."""
-    import os
-
     import agent.react_agent as ra
     from rlm.rewards import extract_answer
 
-    if os.environ.get("ARCA_MEDDRA_CODER", "1.7b").lower() == "27b":
+    if coder_is_27b():
         return coder_27b(text)
     if ra._RLM is None:
         from rlm.inference import ReasoningModel
@@ -110,6 +108,15 @@ def rlm_coder(text: str, attempts: int = 2) -> str:
 
 
 _REMOTE_CODER = None
+
+
+def coder_is_27b() -> bool:
+    """``ARCA_MEDDRA_CODER=27b``: MedDRA with the 27B and the check of ``rlm/coder27b.py`` (the
+    demo: ``make coordinador-web`` and ``make coordinador-chat`` set it). Otherwise the trained
+    1.7B, the one the coordinator evaluations measured."""
+    import os
+
+    return os.environ.get("ARCA_MEDDRA_CODER", "1.7b").lower() == "27b"
 
 
 def coder_27b(text: str) -> str:

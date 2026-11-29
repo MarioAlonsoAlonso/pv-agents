@@ -89,7 +89,9 @@ alternativa sencilla:
 
 Lo que no funciona tan bien: el triaje pierde 1 de cada 5 efectos adversos, y más con un fármaco
 nuevo (con lorazepam detecta 10 de 16). Y en MedDRA, el 27B sin entrenar acierta más que nuestro
-1,7B (86,5 % con una comprobación en el código), aunque necesita el servidor. El detalle, con
+1,7B si el código le devuelve los términos que no existen (86,5 %). Sin esa comprobación, que el
+1,7B no tuvo, se queda en el 63,5 % y la diferencia no es significativa (p = 0,16). Por eso la demo
+codifica con el 27B; las evaluaciones del coordinador se hicieron con el 1,7B. El detalle, con
 intervalos y fallos, está en el [informe](docs/informe_pv_agents.pdf) y en
 [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
@@ -110,6 +112,10 @@ El sistema completo se usa desde una sesión de la DGX, porque el 27B solo respo
 make rag-corpus          # una vez: descarga las fichas técnicas (~10 min)
 make coordinador-web     # el chat, en http://127.0.0.1:7860
 ```
+
+La demo codifica MedDRA con el 27B y la comprobación en el código. Con
+`ARCA_MEDDRA_CODER=1.7b make coordinador-web` usa el 1,7B entrenado, el de las evaluaciones, que
+necesita una sesión con GPU.
 
 Desde tu ordenador, abre un túnel (`ssh -L 7860:localhost:7860 <usuario>@<dgx>`) o reenvía el
 puerto 7860 con VS Code. Para empezar, prueba estas preguntas:

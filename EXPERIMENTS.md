@@ -1152,3 +1152,20 @@ ejecuciones del mismo codificador sin pista dan el mismo total y difieren en 28 
 la diferencia está dentro del ruido.
 
 **Qué concluimos.** No se activa: `ARCA_MEDDRA_PISTA` sigue a 0.
+
+### 2026-11-29 · Proyecto final · La demo codifica MedDRA con el 27B
+
+**Qué hicimos.** `make coordinador-web` y `make coordinador-chat` ponen `ARCA_MEDDRA_CODER=27b`
+(`ARCA_MEDDRA_CODER=1.7b make coordinador-web` vuelve al 1,7B), y el arranque ya no carga el 1,7B
+si no lo va a usar. El valor por defecto del código y las evaluaciones siguen con el 1,7B.
+
+**Por qué.** Con el cambio A, el 27B acierta el 86,5 % frente al 56,5 % (68 problemas frente a 8,
+p < 0,001) y tarda unos 14 s por notificación, frente a unos 2 minutos del 1,7B. Que el 1,7B
+funcione en local pesa poco en este sistema: el coordinador ya depende del 27B.
+
+**La comparación justa.** La comprobación no se probó con el 1,7B. Sin ella, la primera respuesta
+del 27B acierta 127 de 200 (63,5 %): 50 problemas que solo resuelve el 27B y 36 que solo resuelve
+el 1,7B (p = 0,16). El 1,7B tiene 66 respuestas que la comprobación le habría devuelto (19 sin
+respuesta y 47 con nombres fuera del diccionario, todas fallos); no medimos cuántas arreglaría.
+
+**Ojo.** El 54 de 59 del coordinador se midió con el 1,7B, y no repetimos el examen con el 27B.

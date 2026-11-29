@@ -170,11 +170,14 @@ coordinador-casos: ## Coordinador: resumen de los casos (rastreador + triaje), s
 coordinador-eval: ## Coordinador: banco de 13 peticiones y ablaciones (DGX con GPU, reanudable)
 	$(UV) run python -m coordinator.evaluate
 
+# La demo codifica MedDRA con el 27B y la comprobación en el código (86,5 % frente al 56,5 % del
+# 1,7B). Las evaluaciones del coordinador se hicieron con el 1,7B; para usarlo en la demo:
+# ARCA_MEDDRA_CODER=1.7b make coordinador-web
 coordinador-chat: ## Coordinador: conversación en la terminal, con confirmación de acciones (DGX)
-	$(UV) run --extra crawler python -m coordinator.chat
+	ARCA_MEDDRA_CODER=$${ARCA_MEDDRA_CODER:-27b} $(UV) run --extra crawler python -m coordinator.chat
 
 coordinador-web: ## Coordinador: la conversación en una página web, http://127.0.0.1:7860 (DGX: túnel ssh)
-	$(UV) run --extra agent --extra crawler python -m coordinator.web
+	ARCA_MEDDRA_CODER=$${ARCA_MEDDRA_CODER:-27b} $(UV) run --extra agent --extra crawler python -m coordinator.web
 
 coordinador-eval-etapas: ## Coordinador: banco v5 de las etapas, PRÁCTICA (10), completo y sin_etapas (DGX)
 	$(UV) run python -m coordinator.evaluate --bench coordinator/bench/tareas_v5.jsonl \

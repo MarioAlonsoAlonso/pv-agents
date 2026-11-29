@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from api.schemas import AgentAction, AgentResponse, ToolCallRecord
 from coordinator.cases import CaseStore
 from coordinator.prompts import COORDINATOR_SYSTEM
-from coordinator.tools import make_registry, rlm_coder
+from coordinator.tools import coder_is_27b, make_registry, rlm_coder
 from crawler.agent import CrawlerAgent
 from crawler.prompts import NATIVE_ACTION_FORMAT, TEXT_ACTION_FORMAT
 from crawler.text import fold as fold_text
@@ -269,7 +269,8 @@ class CoordinatorAgent(CrawlerAgent):
 
 def warm_up(variant: str) -> None:
     """Load the RAG index and the reasoning model before the first question, so that their
-    first call is not eaten by a timeout (needs a GPU session in the DGX)."""
+    first call is not eaten by a timeout (needs a GPU session in the DGX). With the 27B as
+    MedDRA coder (``ARCA_MEDDRA_CODER=27b``) the 1.7B is not loaded: nothing would call it."""
     if variant != "sin_rag":
         import agent.react_agent as ra
         from rag.generate import RagPipeline
@@ -278,7 +279,7 @@ def warm_up(variant: str) -> None:
             pipeline = RagPipeline()
             pipeline.load(load_generator=False)
             ra._RAG = pipeline
-    if variant != "sin_meddra":
+    if variant != "sin_meddra" and not coder_is_27b():
         import agent.react_agent as ra
         from rlm.inference import ReasoningModel
 

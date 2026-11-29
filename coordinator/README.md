@@ -293,6 +293,11 @@ cada 5 s) y, a la derecha, qué herramientas consultó para la última respuesta
 solo en la máquina de la sesión: desde el PC, `ssh -L 7860:localhost:7860 <usuario>@<dgx>` y
 http://localhost:7860.
 
+**MedDRA en la demo.** `make coordinador-chat` y `make coordinador-web` codifican con el 27B y la
+comprobación de [`rlm/coder27b.py`](../rlm/coder27b.py) (`ARCA_MEDDRA_CODER=27b`: 86,5 % frente al
+56,5 % del 1,7B, y sin GPU). Sin `make`, o con `ARCA_MEDDRA_CODER=1.7b`, usan el 1,7B entrenado,
+con el que se hicieron las evaluaciones del coordinador.
+
 **Casos que pueden ser el mismo.** Los posts están anonimizados: no se sabe si dos casos son la
 misma persona. `resumen_casos` da cuántas conversaciones distintas hay, cuántos casos comparten
 conversación y cuántos repiten texto; `listar_casos` y `ver_mencion` dan los otros casos de su
