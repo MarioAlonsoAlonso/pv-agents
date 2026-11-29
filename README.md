@@ -243,17 +243,6 @@ tests/         tests de todo lo anterior
 
 Cada pieza tiene un README con el detalle en su carpeta, de `crawler/` a `agent/`.
 
-## Datos y privacidad
-
-Los posts son de personas reales. Por eso todo lo que contiene su texto vive en `data/`, que
-**no está en git**, y en `reports/` solo hay cifras. Los posts se anonimizan, y la clave del 27B
-va en `.env`, que tampoco se sube. Cómo trabajamos con los datos: [`COLABORAR.md`](COLABORAR.md).
-
-## La base: ARCA
-
-El proyecto se construyó sobre ARCA, el agente de las cuatro prácticas del cuatrimestre
-(codificador MedDRA, herramientas, RAG y agente ReAct). Su documentación y sus resultados están
-en [`docs/ARCA.md`](docs/ARCA.md).
 
 Código bajo licencia MIT. MedDRA es una terminología con licencia de la MSSO, así que el
 repositorio solo incluye un subconjunto propio de 90 términos con fines docentes.
