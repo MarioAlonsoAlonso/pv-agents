@@ -1,23 +1,23 @@
-<!-- Fuente de docs/arquitectura.png (figura 1 del informe y diapositiva 3). Para regenerarla, con Chrome:
-     chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1727,750 --screenshot=docs/arquitectura.png docs/arquitectura_fuente.html
-     Las cifras son las del examen de cada pieza (EXPERIMENTS.md). -->
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<title>Arquitectura PV-Agents</title>
+<!-- Fuente de docs/arquitectura.png. Se regenera con Chrome:
+     chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1727,750
+            --screenshot=docs/arquitectura.png docs/arquitectura_fuente.html -->
 <style>
   :root {
     --teal: #008c7a; --teal-fill: #ddf1ec; --yellow: #fdf3cf; --yellow-line: #e2c66a;
-    --line: #c9d3d2; --ink: #13232a; --muted: #52646b; --arrow: #52646b;
+    --line: #c9d3d2; --ink: #13232a; --muted: #52646b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1727px; height: 750px; background: #fff; overflow: hidden; }
   body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); position: relative; }
 
-  .sec { position: absolute; font-weight: 700; font-size: 25px; color: var(--teal); letter-spacing: .1px; }
-  .sec small { font-weight: 400; font-size: 18px; color: var(--muted); margin-left: 14px; }
+  .sec { position: absolute; font-weight: 700; font-size: 26px; color: var(--teal); }
 
-  .legend { position: absolute; right: 28px; top: 18px; display: flex; gap: 22px; font-size: 16px; color: var(--muted); align-items: center; }
+  .legend { position: absolute; right: 28px; top: 20px; display: flex; gap: 24px; font-size: 17px; color: var(--muted); align-items: center; }
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
   .sw { width: 30px; height: 18px; border-radius: 5px; display: inline-block; }
   .sw.agent { background: var(--teal-fill); border: 2.5px solid var(--teal); }
@@ -30,36 +30,24 @@
   .box.agent { background: var(--teal-fill); border: 3px solid var(--teal); }
   .box.llm { border: 3px dashed var(--teal); }
   .box.data { background: var(--yellow); border-color: var(--yellow-line); }
-  .box h3 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-  .box p { font-size: 17px; line-height: 1.3; color: var(--muted); }
-  .box .model { font-size: 15px; color: var(--muted); margin-top: 4px; font-style: italic; }
-  .pill { display: inline-block; margin-top: 7px; padding: 4px 12px; border-radius: 999px; background: #fff;
-          border: 2px solid var(--teal); color: var(--teal); font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .box h3 { font-size: 29px; font-weight: 700; }
+  .box p { font-size: 19px; line-height: 1.3; color: var(--muted); margin-top: 4px; }
+  .pill { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 999px; background: #fff;
+          border: 2px solid var(--teal); color: var(--teal); font-weight: 700; font-size: 18px; white-space: nowrap; }
   .pill.solid { background: var(--teal); color: #fff; }
 
-  .tool { padding: 8px 12px; }
-  .tool h3 { font-size: 19px; margin-bottom: 3px; }
-  .tool p { font-size: 15px; }
-  .tool .pill { font-size: 14.5px; margin-top: 7px; padding: 3px 10px; }
-  .tool .model { font-size: 13.5px; margin-top: 2px; }
+  .tool h3 { font-size: 24px; }
+  .tool p { font-size: 18px; }
+  .tool .pill { font-size: 17px; }
 
-  .flow { position: absolute; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; background: #fff; padding: 0 4px; }
-  .flow span { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
-  .note { position: absolute; font-size: 15.5px; font-style: italic; color: var(--teal); background: #fff; padding: 0 6px; }
-
-  .band { position: absolute; left: 28px; right: 28px; top: 640px; height: 84px; border-radius: 14px;
-          background: #f4f8f7; border: 2px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 22px; }
-  .band b { font-size: 19px; color: var(--teal); white-space: nowrap; margin-right: 4px; }
-  .band b span { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
-  .g { flex: 1; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 15px; line-height: 1.25; color: var(--muted); text-align: center; }
-  .g strong { color: var(--ink); display: block; font-size: 15.5px; }
-
+  .flow { position: absolute; font-size: 19px; font-weight: 700; text-align: center; }
+  .flow span { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
+  .note { position: absolute; font-size: 16px; font-style: italic; color: var(--teal); background: #fff; padding: 0 8px; }
   svg { position: absolute; left: 0; top: 0; }
 </style>
 </head>
 <body>
 
-<!-- arrows and connectors -->
 <svg width="1727" height="750" viewBox="0 0 1727 750">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -70,108 +58,94 @@
     </marker>
   </defs>
   <!-- A: Bluesky -> Rastreador -> Triaje -> Casos -->
-  <line x1="262" y1="137" x2="372" y2="137" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
-  <line x1="742" y1="137" x2="872" y2="137" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
-  <line x1="1236" y1="137" x2="1366" y2="137" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
-  <!-- Casos -> herramienta Casos y etapas -->
-  <path d="M1536,218 L1536,250 L873,250 L873,318" fill="none" stroke="#008c7a" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#t)"/>
+  <line x1="280" y1="140" x2="374" y2="140" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="762" y1="140" x2="874" y2="140" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="1262" y1="140" x2="1374" y2="140" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
+  <!-- Casos (A) -> herramienta Casos (B) -->
+  <path d="M1540,222 L1540,272 L883,272 L883,312" fill="none" stroke="#008c7a" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#t)"/>
   <!-- B: Técnico <-> Coordinador -> herramientas -->
-  <line x1="256" y1="458" x2="336" y2="458" stroke="#52646b" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
-  <line x1="646" y1="458" x2="708" y2="458" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="262" y1="518" x2="336" y2="518" stroke="#52646b" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path d="M662,518 L694,518 M694,416 L694,624" fill="none" stroke="#52646b" stroke-width="3"/>
+  <line x1="694" y1="416" x2="722" y2="416" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="694" y1="624" x2="722" y2="624" stroke="#52646b" stroke-width="3" marker-end="url(#a)"/>
 </svg>
 
-<div class="sec" style="left:28px; top:16px">A · Por lotes, cada día<small>los casos se preparan antes de que nadie pregunte</small></div>
+<div class="sec" style="left:28px; top:18px">A · Por lotes, cada día</div>
 <div class="legend">
-  <span><i class="sw agent"></i>agente: decide y usa herramientas</span>
-  <span><i class="sw llm"></i>modelo, una llamada</span>
+  <span><i class="sw agent"></i>agente (27B)</span>
+  <span><i class="sw llm"></i>una llamada al 27B</span>
   <span><i class="sw code"></i>código</span>
   <span><i class="sw data"></i>datos</span>
 </div>
 
 <!-- A -->
-<div class="box" style="left:28px; top:62px; width:232px; height:152px">
+<div class="box" style="left:28px; top:66px; width:250px; height:156px">
   <h3>Bluesky</h3>
-  <p>posts públicos en español,<br>anonimizados</p>
+  <p>posts en español</p>
   <span class="pill solid">18 548 posts</span>
 </div>
 
-<div class="box agent" style="left:376px; top:62px; width:364px; height:152px">
+<div class="box agent" style="left:378px; top:66px; width:382px; height:156px">
   <h3>Rastreador</h3>
-  <p>el código busca nombres, marcas y jerga;<br>un agente lee los hilos («a mí también»)</p>
-  <p class="model">Qwen3.8-27B</p>
-  <span class="pill">encuentra el 98 % de las menciones</span>
+  <p>busca el fármaco y lee los hilos</p>
+  <span class="pill">98 % de las menciones</span>
 </div>
-<div class="flow" style="left:752px; top:150px; width:112px">725<span>menciones</span></div>
+<div class="flow" style="left:764px; top:152px; width:108px">725<span>menciones</span></div>
 
-<div class="box llm" style="left:876px; top:62px; width:358px; height:152px">
+<div class="box llm" style="left:878px; top:66px; width:382px; height:156px">
   <h3>Triaje</h3>
-  <p>¿es un efecto adverso?<br>reacción, quién, gravedad</p>
-  <p class="model">Qwen3.8-27B, una llamada por post</p>
-  <span class="pill">79 % detectados · 46 % con palabras clave</span>
+  <p>¿es un efecto adverso?</p>
+  <span class="pill">79 % detectados</span>
 </div>
-<div class="flow" style="left:1246px; top:150px; width:112px">159<span>casos</span></div>
+<div class="flow" style="left:1264px; top:152px; width:108px">159<span>casos</span></div>
 
-<div class="box data" style="left:1370px; top:62px; width:329px; height:152px">
+<div class="box data" style="left:1378px; top:66px; width:321px; height:156px">
   <h3>Casos</h3>
-  <p>los graves primero,<br>listos para revisar</p>
+  <p>los graves primero</p>
 </div>
 
-<div class="note" style="left:1030px; top:238px">el coordinador consulta los casos con esta herramienta</div>
+<div class="note" style="left:1090px; top:259px">el coordinador los consulta</div>
 
 <!-- B -->
-<div class="sec" style="left:28px; top:282px">B · Cuando el técnico pregunta<small>~7 s por respuesta, con la fuente de cada dato</small></div>
+<div class="sec" style="left:28px; top:262px">B · Cuando el técnico pregunta</div>
 
-<div class="box" style="left:28px; top:362px; width:226px; height:192px">
+<div class="box" style="left:28px; top:428px; width:232px; height:180px">
   <h3>Técnico</h3>
-  <p>chat en la terminal<br>o en una página web</p>
-  <p style="margin-top:8px; color:var(--ink)">«¿hay algo que<br>notificar ya?»</p>
+  <p>chat o página web</p>
 </div>
 
-<div class="box agent" style="left:340px; top:362px; width:304px; height:192px">
+<div class="box agent" style="left:340px; top:412px; width:320px; height:212px">
   <h3>Coordinador</h3>
-  <p>agente ReAct: elige una<br>herramienta en cada paso</p>
-  <p class="model">Qwen3.8-27B</p>
-  <span class="pill">54 / 59 peticiones resueltas</span>
+  <p>elige la herramienta<br>y cita la fuente</p>
+  <span class="pill">54 / 59 resueltas</span>
 </div>
 
-<div class="box tool" style="left:712px; top:322px; width:322px; height:140px">
-  <h3>Casos y etapas</h3>
-  <p>consultar, rastrear o triar de nuevo</p>
-  <span class="pill">14 / 14 · sin ellas, 2 / 14</span>
+<div class="box tool" style="left:726px; top:316px; width:315px; height:200px">
+  <h3>Casos</h3>
+  <p>y cada etapa de A</p>
 </div>
-<div class="box tool" style="left:1046px; top:322px; width:322px; height:140px">
-  <h3>Fichas técnicas (RAG)</h3>
-  <p>34 de la AEMPS + 3 guías de la EMA</p>
-  <span class="pill">sin ellas, 30 / 59</span>
+<div class="box tool" style="left:1055px; top:316px; width:315px; height:200px">
+  <h3>Fichas técnicas</h3>
+  <p>RAG: AEMPS y EMA</p>
 </div>
-<div class="box tool llm" style="left:1380px; top:322px; width:319px; height:140px">
-  <h3>Codificador MedDRA</h3>
+<div class="box tool llm" style="left:1384px; top:316px; width:315px; height:200px">
+  <h3>MedDRA</h3>
   <p>«no pego ojo» → Insomnia</p>
-  <p class="model">Qwen3-1.7B entrenado por nosotros</p>
-  <span class="pill solid">SFT + GRPO: 18,5 % → 56,5 %</span>
+  <span class="pill solid">27B + código: 86,5 %</span>
 </div>
 
-<div class="box tool" style="left:712px; top:474px; width:322px; height:140px">
-  <h3>FAERS y PRR</h3>
-  <p>notificaciones de EE. UU. en vivo:<br>¿hay señal de desproporción?</p>
+<div class="box tool" style="left:726px; top:530px; width:315px; height:196px">
+  <h3>FAERS</h3>
+  <p>notificaciones de EE. UU.</p>
 </div>
-<div class="box tool agent" style="left:1046px; top:474px; width:322px; height:140px">
-  <h3>Búsqueda bibliográfica</h3>
-  <p>un agente busca en PubMed<br>y resume con referencias</p>
-  <span class="pill">0 / 86 referencias inventadas</span>
+<div class="box tool agent" style="left:1055px; top:530px; width:315px; height:196px">
+  <h3>Bibliografía</h3>
+  <p>busca y resume PubMed</p>
+  <span class="pill">0 / 86 inventadas</span>
 </div>
-<div class="box tool" style="left:1380px; top:474px; width:319px; height:140px">
+<div class="box tool" style="left:1384px; top:530px; width:315px; height:196px">
   <h3>ICSR</h3>
-  <p>prepara la notificación oficial</p>
-  <span class="pill">espera a que la confirme una persona</span>
-</div>
-
-<div class="band">
-  <b>Garantías en el código<span>no se piden en el prompt: se comprueban</span></b>
-  <div class="g"><strong>Texto copiado de la fuente</strong>el post lo copia el código, no el modelo</div>
-  <div class="g"><strong>Cifras y citas con respaldo</strong>cada número sale de una herramienta</div>
-  <div class="g"><strong>Fármacos que no existen</strong>pregunta, no los sustituye</div>
-  <div class="g"><strong>Confirmación humana</strong>el ICSR y los trabajos grandes</div>
+  <p>la notificación oficial,<br>la confirma una persona</p>
 </div>
 
 </body>

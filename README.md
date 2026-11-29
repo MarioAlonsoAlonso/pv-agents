@@ -13,54 +13,9 @@ Mario, Matteo y Pedro.
 
 ## Cómo funciona
 
-```mermaid
-flowchart LR
-    BS[("<b>Bluesky</b><br/>posts en español")]
+![Arquitectura de PV-Agents: arriba, el trabajo por lotes (Bluesky, rastreador, triaje, casos); abajo, el técnico pregunta al coordinador, que usa seis herramientas](docs/arquitectura.png)
 
-    subgraph LOTES["① Por lotes: sin que nadie pregunte"]
-        direction LR
-        R["<b>Rastreador</b><br/>el código busca nombres, marcas y jerga;<br/>un agente lee las conversaciones"]
-        T["<b>Triaje</b><br/>¿es un efecto adverso?<br/>reacciones, gravedad, quién"]
-        CA[("<b>Casos</b><br/>los graves primero")]
-        R -->|menciones del fármaco| T
-        T -->|efectos adversos| CA
-    end
-
-    subgraph PETICION["② A petición: el técnico pregunta"]
-        direction LR
-        TEC(["<b>Técnico de</b><br/><b>farmacovigilancia</b>"])
-        CO["<b>Coordinador</b><br/>agente: decide qué herramienta usar<br/>y cita la fuente de cada dato"]
-        TEC <-->|pregunta · respuesta con fuentes| CO
-        H1["Casos y etapas"]
-        H2["Fichas técnicas<br/>(RAG)"]
-        H3["Codificador MedDRA<br/>(1,7B entrenado)"]
-        H4["FAERS y PRR<br/>(openFDA)"]
-        H5["Literatura<br/>(sub-agente, PubMed)"]
-        H6["Borrador de ICSR"]
-        CO --> H1 & H2 & H3 & H4 & H5 & H6
-        H6 -.->|espera| OK[/"una persona confirma"/]
-    end
-
-    BS --> R
-    CA --> H1
-
-    classDef agente fill:#dbeafe,stroke:#2563eb,color:#0f172a
-    classDef llm fill:#ede9fe,stroke:#7c3aed,color:#0f172a
-    classDef entrenado fill:#dcfce7,stroke:#16a34a,color:#0f172a
-    classDef codigo fill:#f1f5f9,stroke:#64748b,color:#0f172a
-    classDef datos fill:#fef3c7,stroke:#d97706,color:#0f172a
-    classDef persona fill:#ffffff,stroke:#0f172a,color:#0f172a
-    class R,CO,H5 agente
-    class T llm
-    class H3 entrenado
-    class H1,H2,H4,H6 codigo
-    class BS,CA datos
-    class TEC,OK persona
-```
-
-**Azul:** agentes, que deciden qué hacer y llaman a herramientas (Qwen3.8-27B, el servidor del
-curso). **Violeta:** una llamada al mismo modelo por post, sin herramientas. **Verde:** el modelo
-que entrenamos nosotros (Qwen3-1.7B con SFT y GRPO). **Gris:** código.
+Relleno verde: agentes, que deciden y llaman a herramientas. Borde discontinuo: una sola llamada al modelo. Todos usan Qwen3.8-27B, el servidor del curso; el Qwen3-1.7B que entrenamos para MedDRA (SFT y GRPO) está en los [resultados](#resultados). Fuente del diagrama: [`docs/arquitectura_fuente.html`](docs/arquitectura_fuente.html).
 
 El sistema trabaja en dos momentos:
 
@@ -68,7 +23,7 @@ El sistema trabaja en dos momentos:
    nombran («a mí también me pasó»). El triaje decide cuáles cuentan un efecto adverso y extrae el
    caso. El código los agrupa con los graves primero.
 2. **A petición.** El técnico pregunta en un chat y el coordinador responde con las herramientas:
-   los casos, la ficha técnica, MedDRA, FAERS, la literatura o el borrador del ICSR.
+   los casos, la ficha técnica, MedDRA, FAERS, la búsqueda bibliográfica o el borrador del ICSR.
 
 Lo que se puede garantizar en el código se comprueba en el código, no se pide en el prompt: cifras
 y citas con respaldo, nombres de fármacos que no existen, ICSR válidos. El ICSR y los trabajos
@@ -85,7 +40,7 @@ alternativa sencilla:
 | Triaje | Efectos adversos detectados · precisión | **79 % · 80 %** | 46 % · 51 % con palabras clave |
 | Codificador MedDRA | Términos exactos, en 200 notificaciones | **56,5 %** | 18,5 % sin entrenar |
 | Coordinador | Peticiones del técnico bien resueltas | **54 de 59** | 30 de 59 sin fichas técnicas |
-| Literatura | Referencias de PubMed inventadas | **0 de 86** | — |
+| Búsqueda bibliográfica | Referencias de PubMed inventadas | **0 de 86** | — |
 
 Lo que no funciona tan bien: el triaje pierde 1 de cada 5 efectos adversos, y más con un fármaco
 nuevo (con lorazepam detecta 10 de 16). Y en MedDRA, el 27B sin entrenar acierta más que nuestro
