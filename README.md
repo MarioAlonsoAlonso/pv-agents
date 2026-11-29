@@ -7,26 +7,26 @@ Proyecto final de Modelos Generativos Profundos, de Mario, Matteo y Pedro.
 
 ## El problema
 
-Las reacciones adversas a los fármacos se reportan muy poco ya que la mayoría de los enfermos no
-rellena la tarjeta amarilla, pero muchos lo comentan en redes sociales («llevo una semana con
+Las reacciones adversas a los fármacos se reportan muy poco, ya que la mayoría de los enfermos no
+las notifican por la vía oficial, pero muchos lo comentan en redes sociales («llevo una semana con
 sertralina y no pego ojo»). Para convertir esos posts en información útil para un centro de
 farmacovigilancia, se requieren tres tareas que son difíciles de automatizar. La primera, localizar
 las publicaciones que mencionan el medicamento, además de las que no lo hacen (por ejemplo, una
 respuesta como «a mí también me sucedió»). También distinguir los efectos adversos de las
 preguntas, bromas, opiniones y noticias, y por último, extraer los datos del caso. Además, es
-necesario evaluar cada caso utilizando las fuentes del técnico: diccionario MedDRA, ficha técnica,
+necesario evaluar cada caso utilizando las fuentes oficiales: diccionario MedDRA, ficha técnica,
 base de notificaciones FAERS y literatura. El sistema realiza la parte pesada y el usuario, que es
-un técnico de farmacovigilancia, supervisa y toma decisiones.
+potencialmente un técnico de farmacovigilancia, supervisa y toma decisiones.
 
 ## Diseño del sistema
 
-El sistema trabaja en dos fases. El rastreador busca en Bluesky sin que nadie le pregunte.
-Después, el triaje elige qué menciones son efectos negativos y el código clasifica primero los
-casos más graves. Por otro lado, siguiendo las instrucciones del técnico, el coordinador responde
-en español, llamando las herramientas que necesita, como los casos y las fases (puede realizar un
-rastreo o un triaje), el buscador RAG sobre 34 fichas técnicas de la AEMPS y 3 guías de la EMA, el
+El sistema trabaja en dos fases. El rastreador busca en la red social Bluesky sin que nadie le
+pregunte. Después, el triaje elige qué menciones son efectos negativos y el código clasifica
+primero los casos más graves. Por otro lado, siguiendo las instrucciones del técnico, el
+coordinador responde en español, llamando a las herramientas que necesite, como las fases
+anteriores, el buscador RAG sobre 34 fichas técnicas de la AEMPS y 3 guías de la EMA, el
 codificador MedDRA, FAERS con el cálculo del PRR, un subagente de búsqueda bibliográfica en PubMed
-y el borrador de ICSR. Se utiliza a través de una página web (Gradio) o un chat en terminal.
+y el borrador de ICSR. Se utiliza a través de una página web o un chat en terminal.
 
 ![Arquitectura de PV-Agents: arriba, el trabajo por lotes (Bluesky, rastreador, triaje, casos); abajo, el técnico pregunta al coordinador, que usa seis herramientas](docs/arquitectura.png)
 
@@ -37,10 +37,10 @@ diagrama: [`docs/arquitectura_fuente.html`](docs/arquitectura_fuente.html).
 | Pieza | Tipo | Qué hace | Modelo |
 |---|---|---|---|
 | Rastreador | Código + agente | Búsqueda fija por nombres, marcas y errores tipográficos; el agente revisa las conversaciones y conserva las respuestas que se refieren al medicamento. | Qwen3.8-27B |
-| Triaje | Clasificador con LLM | ¿Efecto negativo? Si no es así, el porqué. Si lo es, reacciones con datos del paciente como el sexo, el resultado o la gravedad. El código valida cada respuesta. | Qwen3.8-27B |
-| Coordinador | ReAct, 1 acción por paso | Contesta al técnico utilizando 20 herramientas. Menciona el número PMID de cada dato o extrae el fragmento de la ficha. | Qwen3.8-27B |
+| Triaje | Clasificador con LLM | Busca casos adversos. Si lo son, devuelve las reacciones con datos del paciente como el sexo, el resultado o la gravedad. El código valida cada respuesta. | Qwen3.8-27B |
+| Coordinador | Agente, 1 acción por paso | Contesta al técnico utilizando 20 herramientas. Menciona el número PMID de cada dato o extrae el fragmento de la ficha. | Qwen3.8-27B |
 | Búsqueda bibliográfica | Subagente | Busca en PubMed y resume con referencias comprobadas. | Qwen3.8-27B |
-| Codificador MedDRA | Modelo de razonamiento (herramienta) | Texto del paciente → *Preferred Terms* siguiendo las reglas de MedDRA. | Qwen3.8-27B |
+| Codificador MedDRA | Modelo de razonamiento | Traduce el texto del paciente a términos estandarizados siguiendo las reglas de MedDRA. | Qwen3.8-27B |
 
 *Tabla 1. Las piezas con su modelo.*
 
@@ -50,18 +50,16 @@ diagrama: [`docs/arquitectura_fuente.html`](docs/arquitectura_fuente.html).
 |---|---|---|
 | Triaje con un modelo, una petición por post | Usar palabras clave y leer el hilo entero | Las palabras clave detectan solo el 46 %. Por otro lado, leyendo el hilo, el modelo contagia el tema de la conversación a cada respuesta. |
 | Rastreo y triaje por lotes. El coordinador trabaja sobre casos | Que el coordinador lo haga todo en cada pregunta | Respuestas en unos 7 segundos y casos que se pueden auditar. |
-| Seguridad en el código: citas y cifras respaldadas, textos cogidos de la fuente o nombres inexistentes no reemplazados | Reglas solo en el prompt | El prompt no es suficiente, por ejemplo, ante un fármaco inventado, el coordinador daba uno parecido como si fuera lo mismo. |
+| Seguridad en el código: citas y cifras respaldadas, textos cogidos de la fuente o nombres inexistentes no reemplazados | Reglas solo en el prompt | El prompt no es suficiente. Por ejemplo, ante un fármaco inventado, el coordinador daba uno parecido como si fuera lo mismo. |
 | ICSR y trabajos grandes esperan confirmación humana | Ejecutarlos directamente | El modelo llegó a inventar una edad para que un ICSR pudiera superar la validación. |
-| MedDRA como herramienta | Como cerebro del agente | Como cerebro olvidaba el protocolo. El 27B es la alternativa. |
+| Rastreador híbrido | Rastreador puramente agéntico | Era más lento, caro, y daba los mismos resultados. |
 
 *Tabla 2. Decisiones principales y alternativas descartadas.*
 
 ## Experimentos y métricas
 
-**Método común.** Se usa un conjunto de datos de Bluesky (18 548 posts en español, de enero de
-2025 hasta noviembre de 2026). Las hojas de soluciones las anotó un LLM y se compararon con el
-27B, y una persona revisó parte de los desacuerdos. Cada pieza se adapta en el desarrollo y se
-mide una única vez en un examen distinto por conversación. Además, cada cifra tiene un intervalo de
+**Método común.** Se usa un conjunto de datos de Bluesky como hoja de soluciones, anotadas por un
+LLM y comparadas con el 27B. Cada pieza se adapta en el desarrollo y se mide una única vez en un examen distinto por conversación. Además, cada cifra tiene un intervalo de
 confianza del 95 % (de Wilson) y se usa la prueba de McNemar, que cuenta los ejemplos en los que no
 coinciden, para saber si un sistema es mejor que otro en los mismos ejemplos. Por último,
 calculamos el tiempo y el precio en tokens, y siempre los comparamos con una opción sencilla.
@@ -77,8 +75,8 @@ calculamos el tiempo y el precio en tokens, y siempre los comparamos con una opc
 <details>
 <summary><b>Rastreador</b>: tabla 3</summary>
 
-El recall evalúa cuántas de las 66 referencias a sertralina identifica el rastreador en un
-documento que contiene 567 publicaciones registradas manualmente (61 diálogos completos). Para las
+El recall evalúa cuántas de las 66 referencias identifica el rastreador en un documento que
+contiene 567 publicaciones registradas (61 diálogos completos). Para las
 indirectas se buscan las 19 que no nombran el fármaco de forma directa y para la precisión cuántas
 de las que envía al triaje son menciones.
 
@@ -111,8 +109,8 @@ Qwen3.8-27B, sin razonamiento.
 <details>
 <summary><b>Codificador MedDRA</b>: tabla 5</summary>
 
-Una respuesta es correcta si da todos los *Preferred Terms* correctos, sin incluir ninguno de más,
-pero con todos. Esto es verificado por un comprobador en el código. Se evalúa en 200 ejemplos de
+Una respuesta es correcta si da todos los términos estandarizados correctos, sin incluir ninguno de
+más, pero sin faltar ninguno. Esto es verificado por un comprobador en el código. Se evalúa en 200 ejemplos de
 «examen» y en 100 «fuera de distribución», utilizando términos que el modelo no había visto
 previamente durante el entrenamiento. En la columna tolerante, las respuestas que no siguen el
 formato que se pide también se aceptan. El resultado final es quedarse con el modelo de 27B con una
@@ -164,7 +162,7 @@ requiere alrededor de 7 segundos y utiliza aproximadamente 18 000 tokens.
   95 % al 54 %). Por esta razón, incluimos en el rastreador un filtro de respuestas y normas más
   explícitas.
 - **Trade-offs medidos.** La versión inicial del prompt del triaje disminuía las falsas alarmas,
-  pero se perdían casos. Sin embargo, después la versión final mejora ambos aspectos a la vez. Para
+  pero se perdían casos. Sin embargo, la versión final mejora ambos aspectos a la vez. Para
   el triaje, dejar que el modelo razone antes de responder no hace que mejore y hace que tarde diez
   veces más. Las reglas y el filtro que se incorporaron al rastreador eliminaron dos tercios de las
   menciones que no estaban relacionadas con el medicamento, a costa de perder 4 casos de 161
@@ -180,15 +178,13 @@ requiere alrededor de 7 segundos y utiliza aproximadamente 18 000 tokens.
 
 ## Escalabilidad y limitaciones
 
-**Para producción.** El rastreo diario ya existe (un supervisor con bloqueo que rastrea y
-selecciona solamente lo nuevo). Lo que sería necesario es programarlo y extender tanto las redes
-como los medicamentos. Además, sería necesario tener la versión completa y con licencia del MedDRA
-(el repositorio utiliza solo 90 términos), una revisión humana para los casos inciertos y la
-vinculación con el sistema de notificación oficial (siempre con confirmación).
+**Para producción.** Sería necesario programar y extender el rastreo diario a varias fuentes y a
+más medicamentos. Además, sería positivo tener la versión completa y con licencia del MedDRA (el
+repositorio utiliza solo 90 términos), una revisión humana para los casos inciertos, y la
+vinculación con el sistema de notificación oficial.
 
 **Limitaciones.** Los casos pertenecen a una red social en español. También, el triaje no logra
-identificar 1 de cada 5 efectos secundarios, y aún menos cuando se trata de un medicamento nuevo
-(lorazepam: detecta 10 de 16, con una precisión del 40 %). Las soluciones han sido escritas gracias
+identificar 1 de cada 5 efectos secundarios. Las soluciones han sido escritas gracias
 a un LLM con revisión humana parcial, lo que puede mejorar con un buen dataset de la materia. Por
 último, la mayor limitación es la dependencia de los servicios externos, como PubMed, openFDA y
 Bluesky, para el funcionamiento del sistema.
