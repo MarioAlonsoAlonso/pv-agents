@@ -920,7 +920,7 @@ pieza, sobre un examen que no se miró para mejorar el sistema.
 **Qué hicimos.** `coordinator/bench/v2.py`: 105 peticiones (ficha técnica y normativa del conjunto
 dorado del RAG, FAERS en vivo, recuentos de casos, notificaciones MedDRA del test de la fase 1,
 literatura, combinadas, sin herramientas, imposibles e ICSR), 46 de desarrollo y 59 de examen.
-Antes de medir se juntó la herramienta de literatura de Mario (`buscar_literatura`, PubMed).
+Antes de medir se juntó la herramienta de literatura (`buscar_literatura`, PubMed).
 Desarrollo: línea base, mejoras guiadas por sus fallos y nueva ronda. Examen: una vez, completo y
 tres ablaciones.
 
@@ -1082,7 +1082,7 @@ como él. Nos quedamos con el profesor 4B y no hicimos el GRPO desde este SFT.
 mismo? ¿Pierde menos casos un prompt con reglas para los errores vistos (v3) o uno que pueda
 dudar y mande lo dudoso a una persona (v3p)?
 
-**Qué hicimos.** Lotes de lorazepam de Mario, separados en desarrollo y examen: el normal (104 y
+**Qué hicimos.** Lotes de lorazepam, separados en desarrollo y examen: el normal (104 y
 196 menciones, 7 y 9 efectos adversos) y uno extra elegido por palabras de efecto (50 y 61, 7 y
 7), para tener más casos. Detección sobre los dos; precisión y carga de revisión solo sobre el
 normal, que tiene la proporción real. v3 es v2 con reglas escritas mirando los errores de
@@ -1103,7 +1103,7 @@ no hay motivo para cambiar: el sistema sigue con v2. El modelo casi nunca dice q
 una cola de revisión no puede apoyarse en su propia duda. Lo importante es otra cosa: con
 lorazepam, v2 detecta bastante menos que con sertralina (44 % frente a 79 %, con intervalos
 anchos) y la precisión baja al 40 %. Un fármaco nuevo necesita su hoja de soluciones y su ajuste.
-La hoja de lorazepam la anotó Mario con Claude y quedan 28 desacuerdos sin revisar por una
+La hoja de lorazepam se anotó con Claude y quedan 28 desacuerdos sin revisar por una
 persona.
 
 ### 2026-11-28 · Proyecto final · El 27B como codificador MedDRA del sistema (cambio A)
