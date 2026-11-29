@@ -9,7 +9,7 @@ Mario, Matteo y Pedro.
 
 | Landing | Informe (3 páginas) | Presentación | Cuaderno de experimentos |
 |---|---|---|---|
-| [marioalonsoalonso.github.io/pv-agents](https://marioalonsoalonso.github.io/pv-agents/) ([fuente](docs/index.html)) | [PDF](docs/informe_pv_agents.pdf) · [Word](docs/informe_pv_agents.docx) | [`docs/presentacion_pv_agents.pptx`](docs/presentacion_pv_agents.pptx) | [`EXPERIMENTS.md`](EXPERIMENTS.md) |
+| [marioalonsoalonso.github.io/pv-agents](https://marioalonsoalonso.github.io/pv-agents/) ([fuente](docs/index.html)) | [PDF](docs/informe_pv_agents.pdf) · [Word](docs/informe_pv_agents.docx) | [PDF](docs/presentacion_pv_agents.pdf) · [PowerPoint](docs/presentacion_pv_agents.pptx) | [`EXPERIMENTS.md`](EXPERIMENTS.md) |
 
 ## Cómo funciona
 
