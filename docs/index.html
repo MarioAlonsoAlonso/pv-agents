@@ -292,7 +292,7 @@
           <tr><td>Triaje</td><td>Clasificador con LLM</td><td>¿Efecto negativo? Si no es así, el porqué. Si lo es, reacciones con datos del paciente como el sexo, el resultado o la gravedad. El código valida cada respuesta.</td><td>Qwen3.8-27B</td></tr>
           <tr><td>Coordinador</td><td>ReAct, 1 acción por paso</td><td>Contesta al técnico utilizando 20 herramientas. Menciona el número PMID de cada dato o extrae el fragmento de la ficha.</td><td>Qwen3.8-27B</td></tr>
           <tr><td>Búsqueda bibliográfica</td><td>Subagente</td><td>Busca en PubMed y resume con referencias comprobadas.</td><td>Qwen3.8-27B</td></tr>
-          <tr><td>Codificador MedDRA</td><td>LLM + comprobación en el código (herramienta)</td><td>Texto del paciente → Preferred Terms siguiendo las reglas de MedDRA.</td><td>Qwen3.8-27B</td></tr>
+          <tr><td>Codificador MedDRA</td><td>Modelo de razonamiento (herramienta)</td><td>Texto del paciente → Preferred Terms siguiendo las reglas de MedDRA.</td><td>Qwen3.8-27B</td></tr>
         </tbody>
       </table>
     </div>

@@ -40,7 +40,7 @@ diagrama: [`docs/arquitectura_fuente.html`](docs/arquitectura_fuente.html).
 | Triaje | Clasificador con LLM | ¿Efecto negativo? Si no es así, el porqué. Si lo es, reacciones con datos del paciente como el sexo, el resultado o la gravedad. El código valida cada respuesta. | Qwen3.8-27B |
 | Coordinador | ReAct, 1 acción por paso | Contesta al técnico utilizando 20 herramientas. Menciona el número PMID de cada dato o extrae el fragmento de la ficha. | Qwen3.8-27B |
 | Búsqueda bibliográfica | Subagente | Busca en PubMed y resume con referencias comprobadas. | Qwen3.8-27B |
-| Codificador MedDRA | LLM + comprobación en el código (herramienta) | Texto del paciente → *Preferred Terms* siguiendo las reglas de MedDRA. | Qwen3.8-27B |
+| Codificador MedDRA | Modelo de razonamiento (herramienta) | Texto del paciente → *Preferred Terms* siguiendo las reglas de MedDRA. | Qwen3.8-27B |
 
 *Tabla 1. Las piezas con su modelo.*
 
