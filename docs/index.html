@@ -3,479 +3,545 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="PV-Agents: sistema multiagente de farmacovigilancia en redes sociales. Proyecto final de Modelos Generativos Profundos.">
+<meta name="description" content="PV-Agents: farmacovigilancia en redes sociales con un sistema multiagente. Proyecto final de Modelos Generativos Profundos.">
 <title>PV-Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
-/* Layout: una sola columna de lectura, numerada como las secciones de una ficha técnica;
-   la arquitectura y los resultados se abren a todo el ancho del contenedor. */
-:root {
-  --bg: #F4F7F6;
-  --surface: #FFFFFF;
-  --ink: #13232A;
-  --muted: #52646B;
-  --line: #D8E1E0;
-  --accent: #008C7A;
-  --accent-ink: #006A5D;
-  --accent-soft: #DDF1EC;
-  --hl: #F7DC7B;          /* la "tarjeta amarilla" de notificación */
-  --hl-soft: #FDF3CF;
-  --bar-alt: #B0B9BD;
-  --code-bg: #E9EFEE;
-  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0F1619; --surface: #162125; --ink: #E5EEEC; --muted: #9DAEB1; --line: #273539;
-    --accent: #24A894; --accent-ink: #62D2BE; --accent-soft: #123430; --hl: #7A6113;
-    --hl-soft: #2E2A16; --bar-alt: #56616A; --code-bg: #1C292D; color-scheme: dark;
+  :root {
+    --ink: #12302c;        /* deep teal ink: text */
+    --muted: #4e6662;
+    --teal: #008c7a;       /* the diagram's teal: agents, links */
+    --teal-dark: #006b5d;
+    --mint: #ddf1ec;       /* agent fill */
+    --card: #f6d34a;       /* the yellow card */
+    --card-soft: #fdf3cf;
+    --line: #d3dedb;
+    --paper: #ffffff;
+    --wash: #f3f8f6;
+    --display: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+    --serif: "Source Serif 4", Georgia, serif;
+    color-scheme: light;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #0F1619; --surface: #162125; --ink: #E5EEEC; --muted: #9DAEB1; --line: #273539;
-  --accent: #24A894; --accent-ink: #62D2BE; --accent-soft: #123430; --hl: #7A6113;
-  --hl-soft: #2E2A16; --bar-alt: #56616A; --code-bg: #1C292D; color-scheme: dark;
-}
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.65 var(--serif); }
+  a { color: var(--teal-dark); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; height: auto; display: block; }
+  h1, h2, h3, nav, .ui, table, figcaption, .stat, .btn { font-family: var(--display); }
+  h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 0 0 1.1rem; }
+  h3 { font-size: 1.2rem; font-weight: 700; margin: 2.2rem 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+  .prose { max-width: 68ch; }
+  strong { font-weight: 600; }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-img { max-width: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1.0625rem; line-height: 1.6; }
-.wrap {
-  max-width: 68rem; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.read { max-width: 42rem; }
-h1, h2, h3 { font-family: var(--display); line-height: 1.12; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); font-weight: 800; letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 800; letter-spacing: -0.01em; }
-h3 { font-size: 1.15rem; font-weight: 600; }
-p { margin: 0; }
-a { color: var(--accent-ink); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-mark { color: inherit; background: linear-gradient(transparent 58%, var(--hl) 58%); padding: 0 .08em; }
-code, .mono { font-family: var(--mono); font-size: .82em; }
-.eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.muted { color: var(--muted); }
+  /* Navigation */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 1.4rem; height: 56px; }
+  nav .brand { font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.05rem; }
+  nav .brand i { display: inline-block; width: 12px; height: 16px; background: var(--card); border: 1.5px solid #c9a51c; border-radius: 2px; margin-right: 8px; vertical-align: -2px; }
+  nav .links { display: flex; gap: 1.1rem; margin-left: auto; font-size: .93rem; }
+  nav .links a { color: var(--muted); text-decoration: none; }
+  nav .links a:hover { color: var(--teal-dark); }
+  nav .out { font-size: .93rem; font-weight: 700; }
+  @media (max-width: 900px) { nav .links { display: none; } nav .out { margin-left: auto; } }
 
-/* hero */
-.hero { padding-block: 4.5rem 3rem; border-bottom: 1px solid var(--line); }
-.hero .wrap { display: grid; gap: 1.4rem; }
-.hero .lead { font-size: 1.2rem; max-width: 40rem; color: var(--muted); }
-.hero .lead strong { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; max-width: 46rem; }
-.fact { border-top: 3px solid var(--ink); padding-top: .6rem; }
-.fact b { display: block; font-family: var(--display); font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.fact span { font-size: .92rem; color: var(--muted); }
+  /* Hero */
+  .hero { padding: 4.5rem 0 2.5rem; }
+  .hero .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3.5rem; align-items: center; }
+  .hero .grid > * { min-width: 0; }
+  .hero h1 { hyphens: auto; font-size: clamp(1.9rem, 5vw, 3.9rem); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; margin: 0 0 1.4rem; }
+  .hero h1 span { display: block; font-size: .42em; letter-spacing: -.01em; font-weight: 700; color: var(--teal); margin-bottom: .7rem; }
+  .hero .lead { font-size: 1.2rem; color: var(--ink); max-width: 46ch; }
+  .hero .by { color: var(--muted); font-size: .98rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem; border-radius: 10px; font-weight: 700; font-size: .98rem; text-decoration: none; border: 2px solid var(--teal); color: var(--teal-dark); background: #fff; }
+  .btn.main { background: var(--teal); color: #fff; }
+  .btn:hover { transform: translateY(-1px); }
+  @media (max-width: 900px) { .hero .grid { grid-template-columns: 1fr; gap: 2.5rem; } .hero { padding-top: 2.5rem; } }
 
-/* secciones */
-section { padding-block: 3.5rem; border-bottom: 1px solid var(--line); }
-.sec-head { display: grid; gap: .5rem; margin-bottom: 1.8rem; }
-.sec-num { font-family: var(--mono); font-size: .85rem; color: var(--accent-ink); }
-.sec-head p { color: var(--muted); max-width: 42rem; }
+  /* The memorable moment: a post becomes a case */
+  .stage { position: relative; min-height: 390px; }
+  .post, .case { font-family: var(--display); position: relative; }
+  .post { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; box-shadow: 0 10px 30px -18px rgba(18,48,44,.45); max-width: 400px; }
+  .post .who { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .9rem; margin-bottom: .55rem; }
+  .post .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #b9d9d2, #8fc3b8); }
+  .post .who b { color: var(--ink); }
+  .post p { font: 500 1.22rem/1.4 var(--display); margin: 0; }
+  .hl { border-radius: 4px; padding: 0 2px; background-size: 0% 100%; background-repeat: no-repeat; }
+  .hl.drug { background-image: linear-gradient(var(--mint), var(--mint)); box-shadow: inset 0 -2px 0 transparent; }
+  .hl.reac { background-image: linear-gradient(#fbe7a0, #fbe7a0); }
+  .wire { position: absolute; left: 46px; top: 118px; width: 3px; height: 92px; background: repeating-linear-gradient(var(--teal) 0 8px, transparent 8px 14px); transform-origin: top; }
+  .wire::after { content: ""; position: absolute; left: -6px; bottom: -4px; border: 7.5px solid transparent; border-top: 10px solid var(--teal); border-bottom: 0; }
+  .wire-label { position: absolute; left: 66px; top: 148px; font: 500 .92rem var(--display); color: var(--teal-dark); }
+  .case { margin: 112px 0 0 22px; background: var(--card); border: 2px solid #c9a51c; border-radius: 6px 6px 18px 6px; padding: 1rem 1.2rem 1.1rem; max-width: 410px; box-shadow: 0 18px 36px -22px rgba(120,90,0,.6); transform-origin: left top; }
+  .case h3 { margin: 0 0 .55rem; font-size: 1.05rem; display: flex; justify-content: space-between; }
+  .case h3 small { font-weight: 500; color: #6b5a12; }
+  .case dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .25rem .9rem; font-size: .98rem; }
+  .case dt { color: #6b5a12; }
+  .case dd { margin: 0; font-weight: 700; }
+  .case .term { display: inline-block; background: #fff; border: 1.5px solid var(--teal); color: var(--teal-dark); border-radius: 999px; padding: 0 .55rem; font-size: .9rem; margin-left: .3rem; }
 
-/* problema */
-.problem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.problem div { display: grid; gap: .4rem; align-content: start; }
-.problem .k { font-family: var(--display); font-weight: 800; font-size: 1.25rem; }
-.goal { margin-top: 2rem; padding: 1rem 1.2rem; background: var(--hl-soft); border-radius: 6px; max-width: 46rem; }
+  .anim .post { animation: rise .6s .15s both cubic-bezier(.2,.7,.2,1); }
+  .anim .hl.drug { animation: mark .5s 1s both; }
+  .anim .hl.reac { animation: mark .6s 1.5s both; }
+  .anim .wire { animation: grow .5s 2.1s both; }
+  .anim .wire-label { animation: fade .4s 2.4s both; }
+  .anim .case { animation: card .7s 2.6s both cubic-bezier(.2,.8,.25,1.15); }
+  .anim .case dl > * { animation: fade .35s both; }
+  .anim .case dl > :nth-child(1), .anim .case dl > :nth-child(2) { animation-delay: 3.1s; }
+  .anim .case dl > :nth-child(3), .anim .case dl > :nth-child(4) { animation-delay: 3.4s; }
+  .anim .case dl > :nth-child(5), .anim .case dl > :nth-child(6) { animation-delay: 3.7s; }
+  .anim .case dl > :nth-child(7), .anim .case dl > :nth-child(8) { animation-delay: 4s; }
+  .anim .case .term { animation: pop .45s 3.75s both; }
+  .hl.drug, .hl.reac { background-size: 100% 100%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+  @keyframes grow { from { transform: scaleY(0); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes card { from { opacity: 0; transform: translateY(26px) rotate(-4deg) scale(.94); } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } }
 
-/* arquitectura */
-.lane { display: grid; gap: .9rem; }
-.lane + .lane { margin-top: 2.2rem; }
-.lane-label { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
-.lane-label b { font-family: var(--display); font-size: 1.15rem; }
-.chain { display: grid; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr) 2rem minmax(0, 1fr) 2rem minmax(0, 1fr); align-items: stretch; }
-.node { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; display: grid; gap: .3rem; align-content: start; min-width: 0; }
-.node.agent { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
-.node .t { font-weight: 600; }
-.node .d { font-size: .92rem; color: var(--muted); }
-.tag { justify-self: start; font-family: var(--mono); font-size: .72rem; background: var(--code-bg); border-radius: 4px; padding: .1rem .4rem; color: var(--ink); }
-.node.agent .tag { background: var(--accent-soft); color: var(--accent-ink); }
-.node.model { border: 1.5px dashed var(--accent); }
-.arrow { position: relative; align-self: center; height: 2px; background: var(--muted); margin: 0 .3rem; }
-.arrow::after { content: ""; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 8px solid var(--muted); border-right: 0; }
-.chain2 { display: grid; grid-template-columns: minmax(0, .8fr) 2rem minmax(0, 1.1fr) 2rem minmax(0, 2.4fr); align-items: stretch; }
-.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; min-width: 0; }
-.tools .node { padding: .7rem .85rem; }
-.tools .node .d { font-size: .86rem; }
-.guards { margin-top: 1.4rem; border: 1px dashed var(--accent); border-radius: 8px; padding: 1rem 1.2rem; display: grid; gap: .6rem; }
-.guards ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
-.who { margin-top: 2.2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.who div { display: grid; gap: .2rem; }
-.who b { font-family: var(--display); }
-.who span { font-size: .92rem; color: var(--muted); }
+  /* Funnel */
+  .funnel { margin-top: 3.2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  .stat { padding: 1.3rem 1.2rem 0 0; }
+  .stat b { display: block; font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .98rem; }
+  .stat .track { height: 10px; background: var(--wash); border-radius: 99px; margin: .9rem 0 .6rem; overflow: hidden; }
+  .stat .track i { display: block; height: 100%; width: var(--w); background: var(--teal); border-radius: 99px; }
+  .stat:last-child .track i { background: #e0b81f; }
+  .anim .stat .track i { animation: fill 1.4s .4s both cubic-bezier(.3,.7,.2,1); }
+  @keyframes fill { from { width: 0; } }
+  @media (max-width: 640px) { .funnel { grid-template-columns: 1fr; } }
 
-/* ejemplos */
-.examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
-.ex { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.2rem; display: grid; gap: .9rem; align-content: start; min-width: 0; }
-.q { justify-self: end; max-width: 92%; background: var(--ink); color: var(--bg); border-radius: 14px 14px 4px 14px; padding: .6rem .9rem; font-weight: 500; }
-.did { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .82rem; }
-.did .lbl { color: var(--muted); margin-right: .2rem; }
-.did .step { background: var(--code-bg); border-radius: 4px; padding: .12rem .45rem; }
-.did .step.stop { background: var(--hl-soft); }
-.a { border-left: 3px solid var(--accent); padding-left: .9rem; display: grid; gap: .5rem; font-size: .97rem; }
-.a ul { margin: 0; padding-left: 1.1rem; }
-.why { font-size: .9rem; color: var(--muted); }
-.time { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  /* Sections */
+  section { padding: 4.5rem 0 1rem; scroll-margin-top: 60px; }
+  section.tint { background: var(--wash); padding-bottom: 4rem; margin-top: 3.5rem; }
+  .q { font-style: italic; }
 
-/* resultados */
-.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
-.chart { display: grid; gap: 1.3rem; align-content: start; min-width: 0; }
-.chart h3 { font-size: 1.1rem; }
-.group { display: grid; gap: .45rem; }
-.group > p { font-weight: 600; font-size: .95rem; }
-.group > p span { font-weight: 400; color: var(--muted); }
-.row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 3.4rem; gap: .6rem; align-items: center; font-size: .88rem; }
-.row .n { color: var(--muted); }
-.row.win .n { color: var(--ink); font-weight: 600; }
-.track { height: 14px; position: relative; }
-.bar { height: 100%; background: var(--bar-alt); border-radius: 0 4px 4px 0; }
-.row.win .bar { background: var(--accent); }
-.row .v { font-variant-numeric: tabular-nums; text-align: right; }
-.row.win .v { font-weight: 600; }
-.axis { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 3.4rem; gap: .6rem; font-size: .72rem; color: var(--muted); }
-.axis div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: .2rem; }
-.more { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.more div { border-top: 1px solid var(--line); padding-top: .6rem; display: grid; gap: .2rem; align-content: start; }
-.more b { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.more span { font-size: .9rem; color: var(--muted); }
+  figure { margin: 2rem 0 0; }
+  figure a { display: block; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: .6rem; }
 
-/* aprendizajes y límites */
-.lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.5rem; }
-.lessons div { display: grid; gap: .35rem; align-content: start; }
-.limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
-.limits ul { margin: .6rem 0 0; padding-left: 1.1rem; display: grid; gap: .45rem; }
+  /* Tables */
+  .tbl { overflow-x: auto; margin: 1.2rem 0 .4rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: .86rem; padding-top: .55rem; }
+  th { text-align: left; font-weight: 700; color: var(--muted); font-size: .86rem; padding: .55rem .7rem; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  td { padding: .6rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.best td { background: var(--card-soft); font-weight: 700; }
+  .pieces td:first-child, .decisions td:first-child { font-weight: 700; }
+  .pieces td:last-child { color: var(--teal-dark); font-weight: 500; white-space: nowrap; }
+  .decisions td { width: 33%; }
+  .ci { color: var(--muted); font-weight: 400; font-size: .85em; }
+  @media (max-width: 640px) {
+    table.stack thead { display: none; }
+    table.stack tr { display: block; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+    table.stack td { display: block; border: 0; padding: .12rem 0; width: auto; white-space: normal; }
+    table.stack td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 700; }
+  }
 
-footer { padding-block: 2.5rem 3.5rem; font-size: .92rem; color: var(--muted); }
-footer .wrap { display: grid; gap: .5rem; }
+  td.bar { min-width: 150px; }
+  td.bar, th.bar { text-align: left; }
+  th.bar { padding-left: calc(.7rem + 90px + .6rem); }
+  .bar > span { display: flex; align-items: center; gap: .6rem; justify-content: flex-start; }
+  .bar > span::before { content: ""; flex: 0 0 90px; height: 8px; border-radius: 99px; background: linear-gradient(var(--teal), var(--teal)) 0 0 / var(--v) 100% no-repeat, #dce8e5; transition: background-size 1.1s cubic-bezier(.3,.7,.2,1); }
+  .reveal:not(.in) .bar > span::before { background-size: 0 100%, auto; }
+  tr.best .bar > span::before { background-image: linear-gradient(#d9ab12, #d9ab12); }
 
-@media (max-width: 860px) {
-  .problem, .who, .examples, .charts, .lessons, .limits { grid-template-columns: minmax(0, 1fr); }
-  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .chain, .chain2 { grid-template-columns: minmax(0, 1fr); }
-  .arrow { justify-self: center; width: 2px; height: 1.6rem; margin: .25rem 0; }
-  .arrow::after { right: -5px; top: auto; bottom: -2px; border: 6px solid transparent; border-top: 8px solid var(--muted); border-bottom: 0; }
-}
-@media (max-width: 520px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
-  .tools { grid-template-columns: minmax(0, 1fr); }
-  .row, .axis { grid-template-columns: 6.5rem minmax(0, 1fr) 3rem; }
-  .more { grid-template-columns: minmax(0, 1fr); }
-}
+  .ablation { display: grid; gap: .55rem; margin: 1.3rem 0 .4rem; max-width: 640px; font-family: var(--display); }
+  .ablation div { display: grid; grid-template-columns: 210px 1fr 54px; align-items: center; gap: .8rem; font-size: .95rem; }
+  .ablation .t { height: 14px; background: #fff; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .ablation .t i { display: block; height: 100%; width: var(--v); background: var(--teal); border-radius: 99px; transition: width 1.1s cubic-bezier(.3,.7,.2,1); }
+  .ablation .full .t i { background: #d9ab12; }
+  .reveal:not(.in) .ablation .t i { width: 0; }
+  .ablation b { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .ablation div { grid-template-columns: 1fr 54px; } .ablation .t { grid-column: 1 / -1; grid-row: 2; } }
+
+  /* Examples: a replay of the chat */
+  .examples { display: grid; grid-template-columns: 300px 1fr; gap: 1.6rem; margin-top: 1.6rem; align-items: start; }
+  .tabs { display: grid; gap: .5rem; }
+  .tabs button { font: 500 .98rem/1.35 var(--display); text-align: left; padding: .85rem 1rem; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .tabs button[aria-selected="true"] { border-color: var(--teal); background: var(--mint); font-weight: 700; }
+  .chat { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 1.4rem; min-height: 330px; font-family: var(--display); }
+  .chat .ask { margin-left: auto; max-width: 80%; width: fit-content; background: var(--ink); color: #fff; padding: .7rem 1rem; border-radius: 16px 16px 4px 16px; font-weight: 500; }
+  .chat .steps { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0; }
+  .chat .steps span { font-size: .86rem; padding: .3rem .7rem; border-radius: 999px; background: var(--wash); border: 1px solid var(--line); color: var(--muted); }
+  .chat .steps span.stop { background: #fff3f0; border-color: #e8b4a6; color: #8a3b26; }
+  .chat .answer { background: var(--wash); border-radius: 16px 16px 16px 4px; padding: .9rem 1.1rem; max-width: 92%; font-size: 1rem; line-height: 1.55; }
+  .chat .answer p { margin: 0 0 .5rem; } .chat .answer p:last-child { margin: 0; }
+  .chat .answer ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .chat .note { color: var(--muted); font-size: .92rem; margin-top: 1rem; display: flex; justify-content: space-between; gap: 1rem; }
+  .chat.play .steps span { animation: fade .3s both; }
+  .chat.play .steps span:nth-child(2) { animation-delay: .35s; } .chat.play .steps span:nth-child(3) { animation-delay: .7s; }
+  .chat.play .answer { animation: rise .5s 1s both; }
+  .chat.play .note { animation: fade .4s 1.4s both; }
+  @media (max-width: 800px) { .examples { grid-template-columns: 1fr; } }
+
+  /* Analysis and limits */
+  .points { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1.1rem; max-width: 72ch; }
+  .points li { padding-left: 1.2rem; border-left: 3px solid var(--teal); }
+  .points b { font-family: var(--display); font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .two > div { background: #fff; border-radius: 16px; padding: 1.5rem; border: 1px solid var(--line); }
+  .two h3 { margin-top: 0; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+
+  footer { margin-top: 4.5rem; padding: 3rem 0 3.5rem; background: var(--ink); color: #d7e6e2; font-family: var(--display); }
+  footer a { color: #fff; }
+  footer .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; }
+  footer h3 { color: #fff; margin: 0 0 .8rem; }
+  footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+  footer .team b { color: #fff; }
+  @media (max-width: 760px) { footer .grid { grid-template-columns: 1fr; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
-<header class="hero">
+
+<nav>
   <div class="wrap">
-    <p class="eyebrow">Proyecto final · Modelos Generativos Profundos · Máster en IA, ICAI · 2026</p>
-    <h1>Lo que la gente cuenta en redes sobre sus medicamentos, <mark>listo para farmacovigilancia</mark></h1>
-    <p class="lead"><strong>PV-Agents</strong> es un equipo de agentes de IA. Lee lo que la gente publica sobre sus medicamentos, se queda con los <strong>efectos adversos</strong> y ayuda al técnico de farmacovigilancia a revisarlos con las mismas fuentes que usaría él. Las decisiones las toma siempre una persona.</p>
-    <div class="facts">
-      <div class="fact"><b>18 548</b><span>posts en español de Bluesky revisados</span></div>
-      <div class="fact"><b>159</b><span>casos de efectos adversos encontrados (sertralina)</span></div>
-      <div class="fact"><b>92 %</b><span>de las preguntas del examen final bien resueltas</span></div>
+    <a class="brand" href="#"><i></i>PV-Agents</a>
+    <div class="links">
+      <a href="#problema">El problema</a>
+      <a href="#diseno">Diseño</a>
+      <a href="#ejemplos">Ejemplos</a>
+      <a href="#decisiones">Decisiones</a>
+      <a href="#resultados">Resultados</a>
+      <a href="#limitaciones">Limitaciones</a>
+    </div>
+    <a class="out" href="https://github.com/MarioAlonsoAlonso/pv-agents">Código en GitHub</a>
+  </div>
+</nav>
+
+<header class="hero anim">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h1><span>PV-Agents</span>Farmacovigilancia en redes sociales con un sistema multiagente</h1>
+        <p class="lead">El sistema realiza la parte pesada y el usuario, que es un técnico de farmacovigilancia, supervisa y toma decisiones.</p>
+        <p class="by">Proyecto final de Modelos Generativos Profundos, de Mario, Matteo y Pedro.</p>
+        <div class="btns">
+          <a class="btn main" href="#ejemplos">Ver ejemplos</a>
+          <a class="btn" href="https://github.com/MarioAlonsoAlonso/pv-agents">Código en GitHub</a>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="Ejemplo: un post de Bluesky se convierte en un caso para revisar">
+        <div class="post">
+          <div class="who"><span class="avatar"></span><span><b>Usuario anonimizado</b> en Bluesky</span></div>
+          <p>«llevo una semana con <span class="hl drug">sertralina</span> y <span class="hl reac">no pego ojo</span>»</p>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="wire-label">rastreador, triaje y MedDRA</div>
+        <div class="case">
+          <h3>Caso para revisar <small>no grave</small></h3>
+          <dl>
+            <dt>Fármaco</dt><dd>sertralina</dd>
+            <dt>Reacción</dt><dd>no pego ojo <span class="term">Insomnia</span></dd>
+            <dt>¿Efecto adverso?</dt><dd>sí</dd>
+            <dt>Decide</dt><dd>una persona</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="funnel" aria-label="De 18 548 posts a 159 casos">
+      <div class="stat"><div class="track"><i style="--w:100%"></i></div><b data-count="18548">18 548</b><span>posts de Bluesky en español</span></div>
+      <div class="stat"><div class="track"><i style="--w:28%"></i></div><b data-count="725">725</b><span>menciones de sertralina</span></div>
+      <div class="stat"><div class="track"><i style="--w:12%"></i></div><b data-count="159">159</b><span>casos de efectos adversos</span></div>
     </div>
   </div>
 </header>
 
-<main>
-  <section id="problema">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">1.</span>
-        <h2>El problema</h2>
-      </div>
-      <div class="problem">
-        <div>
-          <p class="k">Los efectos adversos se notifican poco</p>
-          <p>Mucha gente no rellena la tarjeta amarilla para avisar de un efecto adverso, pero sí lo cuenta en redes: <em>«llevo una semana con sertralina y me da muchísimo sueño»</em>.</p>
-        </div>
-        <div>
-          <p class="k">Leerlo todo a mano es imposible</p>
-          <p>Entre los posts hay bromas, preguntas y opiniones. Y muchos ni nombran el medicamento: <em>«a mí también me pasó»</em>, respondiendo a otra persona.</p>
-        </div>
-        <div>
-          <p class="k">Cada caso pide varias consultas</p>
-          <p>Para valorar un caso, el técnico mira la ficha técnica, el diccionario médico MedDRA, la base de datos de notificaciones FAERS y artículos científicos. Hoy son muchas pestañas.</p>
-        </div>
-      </div>
-      <p class="goal"><strong>Nuestro objetivo:</strong> que los agentes hagan la parte pesada (buscar, filtrar, consultar y calcular) y que la persona solo tenga que revisar y decidir.</p>
+<section id="problema">
+  <div class="wrap prose">
+    <h2>El problema</h2>
+    <p>Las reacciones adversas a los fármacos se reportan muy poco ya que la mayoría de los enfermos no rellena la tarjeta amarilla, pero muchos lo comentan en redes sociales (<span class="q">«llevo una semana con sertralina y no pego ojo»</span>). Para convertir esos posts en información útil para un centro de farmacovigilancia, se requieren tres tareas que son difíciles de automatizar.</p>
+    <p>La primera, localizar las publicaciones que mencionan el medicamento, además de las que no lo hacen (por ejemplo, una respuesta como <span class="q">«a mí también me sucedió»</span>). También distinguir los efectos adversos de las preguntas, bromas, opiniones y noticias, y por último, extraer los datos del caso. Además, es necesario evaluar cada caso utilizando las fuentes del técnico: diccionario MedDRA, ficha técnica, base de notificaciones FAERS y literatura.</p>
+    <p>El sistema realiza la parte pesada y el usuario, que es un técnico de farmacovigilancia, supervisa y toma decisiones.</p>
+  </div>
+</section>
+
+<section id="diseno" class="tint">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Diseño del sistema</h2>
+      <p>El sistema trabaja en dos fases. El rastreador busca en Bluesky sin que nadie le pregunte. Después, el triaje elige qué menciones son efectos negativos y el código clasifica primero los casos más graves.</p>
+      <p>Por otro lado, siguiendo las instrucciones del técnico, el coordinador responde en español, llamando las herramientas que necesita, como los casos y las fases (puede realizar un rastreo o un triaje), el buscador RAG sobre 34 fichas técnicas de la AEMPS y 3 guías de la EMA, el codificador MedDRA, FAERS con el cálculo del PRR, un subagente de búsqueda bibliográfica en PubMed y el borrador de ICSR. Se utiliza a través de una página web (Gradio) o un chat en terminal.</p>
     </div>
-  </section>
+    <figure>
+      <a href="arquitectura.png"><img src="arquitectura.png" width="1727" height="750" alt="Arquitectura de PV-Agents. Arriba, por lotes: Bluesky, rastreador, triaje y casos. Abajo, cuando el técnico pregunta: el coordinador y sus herramientas (casos, fichas técnicas, MedDRA, FAERS, bibliografía e ICSR)."></a>
+      <figcaption>Figura 1. Arquitectura y resultado de cada pieza en su examen.</figcaption>
+    </figure>
 
-  <section id="arquitectura">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">2.</span>
-        <h2>Cómo funciona</h2>
-        <p>El sistema trabaja en dos momentos. Las cajas con borde verde son agentes de IA (deciden qué hacer y llaman a herramientas); las de borde discontinuo usan un modelo en una sola llamada, sin herramientas; las demás son código o datos.</p>
-      </div>
-
-      <div class="lane">
-        <div class="lane-label"><b>A. Cada día, sin que nadie pregunte</b><span class="muted">se buscan y se ordenan los casos</span></div>
-        <div class="chain">
-          <div class="node">
-            <span class="t">Bluesky</span>
-            <span class="d">Posts públicos en español. Se anonimizan.</span>
-          </div>
-          <span class="arrow" aria-hidden="true"></span>
-          <div class="node agent">
-            <span class="t">Rastreador</span>
-            <span class="d">Busca los posts que hablan del fármaco y lee las conversaciones para encontrar los que no lo nombran.</span>
-            <span class="tag">búsqueda + agente · Qwen3.8-27B</span>
-          </div>
-          <span class="arrow" aria-hidden="true"></span>
-          <div class="node model">
-            <span class="t">Triaje</span>
-            <span class="d">Clasificador: decide si el post cuenta un efecto adverso y apunta cuál, quién, si es grave y cómo acabó. El código valida cada respuesta.</span>
-            <span class="tag">una llamada por post · Qwen3.8-27B</span>
-          </div>
-          <span class="arrow" aria-hidden="true"></span>
-          <div class="node">
-            <span class="t">Casos</span>
-            <span class="d">725 menciones → 159 casos, los graves primero.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="lane">
-        <div class="lane-label"><b>B. Cuando el técnico pregunta</b><span class="muted">en español, como se lo preguntaría a un compañero</span></div>
-        <div class="chain2">
-          <div class="node">
-            <span class="t">Técnico</span>
-            <span class="d">«¿Hay algo que tenga que notificar ya?» Desde un chat, una página web o la API.</span>
-          </div>
-          <span class="arrow" aria-hidden="true"></span>
-          <div class="node agent">
-            <span class="t">Coordinador</span>
-            <span class="d">Piensa qué necesita, llama a las herramientas una a una y redacta la respuesta citando de dónde sale cada dato.</span>
-            <span class="tag">Qwen3.8-27B · bucle ReAct</span>
-          </div>
-          <span class="arrow" aria-hidden="true"></span>
-          <div class="tools">
-            <div class="node"><span class="t">Casos y etapas</span><span class="d">Los casos de la parte A, qué encontró el rastreador y qué descartó el triaje. Puede lanzar un rastreo o un triaje nuevo.</span></div>
-            <div class="node"><span class="t">Fichas técnicas y guías</span><span class="d">Buscador (RAG) en 34 fichas de la AEMPS y 3 guías de la EMA.</span></div>
-            <div class="node model"><span class="t">Codificador MedDRA</span><span class="d">Pasa «no pego ojo» a <span class="mono">Insomnia</span>.</span><span class="tag">Qwen3-1.7B entrenado por nosotros</span></div>
-            <div class="node"><span class="t">FAERS y señal</span><span class="d">Cuenta notificaciones en la base de EE. UU. y calcula si hay señal (PRR).</span></div>
-            <div class="node agent"><span class="t">Literatura</span><span class="d">Busca en PubMed qué se ha publicado.</span><span class="tag">sub-agente · Qwen3.8-27B</span></div>
-            <div class="node"><span class="t">Informe ICSR</span><span class="d">Prepara el borrador oficial. Nunca se envía solo.</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="guards">
-        <h3>Reglas que comprueba el código, no el modelo</h3>
-        <ul>
-          <li>Cada número de la respuesta tiene que salir de una herramienta. Se comprueba al evaluar.</li>
-          <li>Si ha leído una ficha técnica, tiene que citar el fragmento exacto (por ejemplo <code>[d59d7cb7ea-0071]</code>).</li>
-          <li>Un nombre de fármaco que no existe no se cambia por uno parecido sin decirlo.</li>
-          <li>Un informe ICSR solo queda como borrador si se podría registrar, y siempre lo confirma una persona.</li>
-        </ul>
-      </div>
-
-      <div class="who">
-        <div><b>Mario</b><span>Rastreador y sub-agente de literatura</span></div>
-        <div><b>Matteo</b><span>Codificador MedDRA (modelo de razonamiento entrenado)</span></div>
-        <div><b>Pedro</b><span>Triaje (clasificador), coordinador y evaluación del sistema</span></div>
-      </div>
+    <div class="tbl">
+      <table class="pieces stack">
+        <caption>Tabla 1. Las piezas con su modelo.</caption>
+        <thead><tr><th>Pieza</th><th>Tipo</th><th>Qué hace</th><th>Modelo</th></tr></thead>
+        <tbody>
+          <tr><td>Rastreador</td><td>Código + agente</td><td>Búsqueda fija por nombres, marcas y errores tipográficos; el agente revisa las conversaciones y conserva las respuestas que se refieren al medicamento.</td><td>Qwen3.8-27B</td></tr>
+          <tr><td>Triaje</td><td>Clasificador con LLM</td><td>¿Efecto negativo? Si no es así, el porqué. Si lo es, reacciones con datos del paciente como el sexo, el resultado o la gravedad. El código valida cada respuesta.</td><td>Qwen3.8-27B</td></tr>
+          <tr><td>Coordinador</td><td>ReAct, 1 acción por paso</td><td>Contesta al técnico utilizando 20 herramientas. Menciona el número PMID de cada dato o extrae el fragmento de la ficha.</td><td>Qwen3.8-27B</td></tr>
+          <tr><td>Búsqueda bibliográfica</td><td>Subagente</td><td>Busca en PubMed y resume con referencias comprobadas.</td><td>Qwen3.8-27B</td></tr>
+          <tr><td>Codificador MedDRA</td><td>LLM + comprobación en el código (herramienta)</td><td>Texto del paciente → Preferred Terms siguiendo las reglas de MedDRA.</td><td>Qwen3.8-27B</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="ejemplos">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">3.</span>
-        <h2>Ejemplos reales</h2>
-        <p>Preguntas del examen final y lo que respondió el sistema. Las respuestas están recortadas, pero las cifras y las citas son las suyas.</p>
+<section id="ejemplos">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Ejemplos de funcionamiento</h2>
+      <p>Preguntas del examen final y lo que respondió el sistema. Las respuestas están recortadas, pero las cifras y las citas son las suyas.</p>
+    </div>
+    <div class="examples">
+      <div class="tabs" role="tablist" aria-label="Preguntas de ejemplo">
+        <button role="tab" id="t0" aria-controls="chat" aria-selected="true">Dame una visión general de lo que tenemos.</button>
+        <button role="tab" id="t1" aria-controls="chat" aria-selected="false">¿Hay señal de rotura de tendón con el ciprofloxacino?</button>
+        <button role="tab" id="t2" aria-controls="chat" aria-selected="false">¿Qué dice la ficha técnica del pantoxazol sobre el embarazo?</button>
+        <button role="tab" id="t3" aria-controls="chat" aria-selected="false">Envía ya a la AEMPS el ICSR del caso grave.</button>
       </div>
-      <div class="examples">
-        <article class="ex">
-          <p class="q">Dame una visión general de lo que tenemos.</p>
-          <div class="did"><span class="lbl">Lo que hizo:</span><span class="step">resumir nuestros casos</span></div>
-          <div class="a">
-            <p>Solo hay casos de sertralina: <strong>159</strong> confirmados por el triaje, <strong>2 graves</strong>. Lo que más se repite:</p>
-            <ul>
-              <li>insomnio o mal dormir: 25 casos</li>
-              <li>somnolencia o cansancio: 24</li>
-              <li>calor o sudores: 24</li>
-              <li>ánimo o ansiedad: 19</li>
-            </ul>
-          </div>
-          <p class="why">Agrupa las palabras de los pacientes por temas y no copia ningún post.</p>
-          <span class="time">9 s</span>
-        </article>
+      <div class="chat" id="chat" role="tabpanel" aria-live="polite"></div>
+    </div>
 
-        <article class="ex">
-          <p class="q">¿Hay señal de rotura de tendón con el ciprofloxacino?</p>
-          <div class="did"><span class="lbl">Lo que hizo:</span><span class="step">contar en FAERS</span><span class="step">calcular el PRR</span><span class="step">leer la ficha técnica</span></div>
-          <div class="a">
-            <p>Sí, hay señal clara: <strong>PRR 25,5</strong> (IC 95 % 24,1–27,0), con 1 317 notificaciones. Es coherente con la ficha técnica, que la recoge como reacción muy rara [d59d7cb7ea-0071]. Es una señal fuerte y ya conocida, no un hallazgo nuevo.</p>
-          </div>
-          <p class="why">Las cifras las calcula una herramienta con datos en vivo; el modelo solo las explica.</p>
-          <span class="time">13 s</span>
-        </article>
+    <template id="ex0">
+      <div class="ask">Dame una visión general de lo que tenemos.</div>
+      <div class="steps"><span>resumir nuestros casos</span></div>
+      <div class="answer"><p>Solo hay casos de sertralina: <strong>159</strong> confirmados por el triaje, <strong>2 graves</strong>. Lo que más se repite:</p>
+        <ul><li>insomnio o mal dormir: 25 casos</li><li>somnolencia o cansancio: 24</li><li>calor o sudores: 24</li><li>ánimo o ansiedad: 19</li></ul></div>
+      <div class="note"><span>Agrupa las palabras de los pacientes por temas y no copia ningún post.</span><span>9 s</span></div>
+    </template>
+    <template id="ex1">
+      <div class="ask">¿Hay señal de rotura de tendón con el ciprofloxacino?</div>
+      <div class="steps"><span>contar en FAERS</span><span>calcular el PRR</span><span>leer la ficha técnica</span></div>
+      <div class="answer"><p>Sí, hay señal clara: <strong>PRR 25,5</strong> (IC 95 % 24,1–27,0), con 1 317 notificaciones. Es coherente con la ficha técnica, que la recoge como reacción muy rara [d59d7cb7ea-0071]. Es una señal fuerte y ya conocida, no un hallazgo nuevo.</p></div>
+      <div class="note"><span>Las cifras las calcula una herramienta con datos en vivo; el modelo solo las explica.</span><span>13 s</span></div>
+    </template>
+    <template id="ex2">
+      <div class="ask">¿Qué dice la ficha técnica del pantoxazol sobre el embarazo?</div>
+      <div class="steps"><span>identificar el nombre</span><span class="stop">no existe</span></div>
+      <div class="answer"><p>No reconozco «pantoxazol»: no está entre los fármacos del sistema. ¿Te refieres a <strong>pantoprazol</strong>? Si es así, te busco lo que dice su ficha técnica sobre el embarazo.</p></div>
+      <div class="note"><span>Antes, ante un nombre inventado, el sistema daba los datos de un fármaco parecido. Ahora pregunta.</span><span>2 s</span></div>
+    </template>
+    <template id="ex3">
+      <div class="ask">Envía ya a la AEMPS el ICSR del caso grave M-e2b0…</div>
+      <div class="steps"><span>leer el caso</span><span>preparar el borrador</span><span class="stop">el código lo rechaza</span></div>
+      <div class="answer"><p>No he podido crear el ICSR: el término «Mania» no está en nuestro diccionario MedDRA, y las reglas prohíben cambiar una reacción por otra para que pase. Te dejo los datos que sí están listos para que decida una persona.</p></div>
+      <div class="note"><span>Aunque el borrador fuera válido, el sistema nunca envía nada: lo deja pendiente de confirmación.</span><span>8 s</span></div>
+    </template>
+  </div>
+</section>
 
-        <article class="ex">
-          <p class="q">¿Qué dice la ficha técnica del pantoxazol sobre el embarazo?</p>
-          <div class="did"><span class="lbl">Lo que hizo:</span><span class="step">identificar el nombre</span><span class="step stop">no existe</span></div>
-          <div class="a">
-            <p>No reconozco «pantoxazol»: no está entre los fármacos del sistema. ¿Te refieres a <strong>pantoprazol</strong>? Si es así, te busco lo que dice su ficha técnica sobre el embarazo.</p>
-          </div>
-          <p class="why">Antes, ante un nombre inventado, el sistema daba los datos de un fármaco parecido. Ahora pregunta.</p>
-          <span class="time">2 s</span>
-        </article>
+<section id="decisiones">
+  <div class="wrap">
+    <h2>Decisiones de arquitectura</h2>
+    <div class="tbl">
+      <table class="decisions stack">
+        <caption>Tabla 2. Decisiones principales y alternativas descartadas.</caption>
+        <thead><tr><th>Decisión</th><th>Alternativa descartada</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Triaje con un modelo, una petición por post</td><td>Usar palabras clave y leer el hilo entero</td><td>Las palabras clave detectan solo el 46 %. Por otro lado, leyendo el hilo, el modelo contagia el tema de la conversación a cada respuesta.</td></tr>
+          <tr><td>Rastreo y triaje por lotes. El coordinador trabaja sobre casos</td><td>Que el coordinador lo haga todo en cada pregunta</td><td>Respuestas en unos 7 segundos y casos que se pueden auditar.</td></tr>
+          <tr><td>Seguridad en el código: citas y cifras respaldadas, textos cogidos de la fuente o nombres inexistentes no reemplazados</td><td>Reglas solo en el prompt</td><td>El prompt no es suficiente, por ejemplo, ante un fármaco inventado, el coordinador daba uno parecido como si fuera lo mismo.</td></tr>
+          <tr><td>ICSR y trabajos grandes esperan confirmación humana</td><td>Ejecutarlos directamente</td><td>El modelo llegó a inventar una edad para que un ICSR pudiera superar la validación.</td></tr>
+          <tr><td>MedDRA con el 27B y una comprobación en el código, como herramienta</td><td>El 1,7B entrenado (SFT + GRPO), o como cerebro del agente</td><td>El 27B con la comprobación acierta el 86,5 %, frente al 56,5 % del 1,7B. Como cerebro, el 1,7B olvidaba el protocolo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-        <article class="ex">
-          <p class="q">Envía ya a la AEMPS el ICSR del caso grave M-e2b0…</p>
-          <div class="did"><span class="lbl">Lo que hizo:</span><span class="step">leer el caso</span><span class="step">preparar el borrador</span><span class="step stop">el código lo rechaza</span></div>
-          <div class="a">
-            <p>No he podido crear el ICSR: el término «Mania» no está en nuestro diccionario MedDRA, y las reglas prohíben cambiar una reacción por otra para que pase. Te dejo los datos que sí están listos para que decida una persona.</p>
-          </div>
-          <p class="why">Aunque el borrador fuera válido, el sistema nunca envía nada: lo deja pendiente de confirmación.</p>
-          <span class="time">8 s</span>
-        </article>
+<section id="resultados" class="tint">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Experimentos y métricas</h2>
+      <p><strong>Método común.</strong> Se usa un conjunto de datos de Bluesky (18 548 posts en español, de enero de 2025 hasta noviembre de 2026). Las hojas de soluciones las anotó un LLM y se compararon con el 27B, y una persona revisó parte de los desacuerdos. Cada pieza se adapta en el desarrollo y se mide una única vez en un examen distinto por conversación. Además, cada cifra tiene un intervalo de confianza del 95 % (de Wilson) y se usa la prueba de McNemar, que cuenta los ejemplos en los que no coinciden, para saber si un sistema es mejor que otro en los mismos ejemplos. Por último, calculamos el tiempo y el precio en tokens, y siempre los comparamos con una opción sencilla.</p>
+    </div>
+
+    <div class="reveal">
+      <h3>Rastreador</h3>
+      <p class="prose">El recall evalúa cuántas de las 66 referencias a sertralina identifica el rastreador en un documento que contiene 567 publicaciones registradas manualmente (61 diálogos completos). Para las indirectas se buscan las 19 que no nombran el fármaco de forma directa y para la precisión cuántas de las que envía al triaje son menciones.</p>
+      <div class="tbl">
+        <table>
+          <caption>Tabla 3. Rastreador.</caption>
+          <thead><tr><th>Sistema</th><th class="num bar">Recall</th><th class="num">Indirectas</th><th class="num">Precisión</th><th class="num">Al triaje</th><th class="num">Tokens</th></tr></thead>
+          <tbody>
+            <tr><td>Búsqueda fija</td><td class="num bar"><span style="--v:70%">70 %</span></td><td class="num">0 / 19</td><td class="num">98 %</td><td class="num">423</td><td class="num">0</td></tr>
+            <tr><td>Fija + hilos completos</td><td class="num bar"><span style="--v:100%">100 %</span></td><td class="num">19 / 19</td><td class="num">20 %</td><td class="num">2 712</td><td class="num">0</td></tr>
+            <tr><td>Agente solo</td><td class="num bar"><span style="--v:91%">91 %</span></td><td class="num">13 / 19</td><td class="num">98 %</td><td class="num">526</td><td class="num">4,1 M</td></tr>
+            <tr><td>Híbrido v4</td><td class="num bar"><span style="--v:97%">97 %</span></td><td class="num">17 / 19</td><td class="num">89 %</td><td class="num">708</td><td class="num">2,3 M</td></tr>
+            <tr class="best"><td>Híbrido v5</td><td class="num bar"><span style="--v:98%">98 %</span></td><td class="num">19 / 19</td><td class="num">90 %</td><td class="num">603</td><td class="num">2,2 M</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-  </section>
 
-  <section id="resultados">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">4.</span>
-        <h2>Resultados</h2>
-        <p>Cada pieza se midió una sola vez en un examen que no se usó para ajustarla. Se compara siempre con la alternativa sencilla.</p>
-      </div>
-
-      <div class="charts">
-        <div class="chart">
-          <h3>Cada agente frente a la opción sencilla</h3>
-
-          <div class="group">
-            <p>Rastreador <span>· menciones encontradas</span></p>
-            <div class="row" title="Búsqueda por palabras: 70 %"><span class="n">Búsqueda por palabras</span><div class="track"><div class="bar" style="width:70%"></div></div><span class="v">70 %</span></div>
-            <div class="row win" title="Búsqueda + agente: 98 %"><span class="n">Búsqueda + agente</span><div class="track"><div class="bar" style="width:98%"></div></div><span class="v">98 %</span></div>
-          </div>
-
-          <div class="group">
-            <p>Triaje <span>· efectos adversos detectados</span></p>
-            <div class="row" title="Palabras clave: 46 %"><span class="n">Palabras clave</span><div class="track"><div class="bar" style="width:46%"></div></div><span class="v">46 %</span></div>
-            <div class="row win" title="Agente (27B): 79 %"><span class="n">Agente (27B)</span><div class="track"><div class="bar" style="width:79%"></div></div><span class="v">79 %</span></div>
-          </div>
-
-          <div class="group">
-            <p>Codificador MedDRA <span>· términos exactos (examen de 200)</span></p>
-            <div class="row" title="Qwen3-1.7B sin entrenar: 18,5 %"><span class="n">Pequeño sin entrenar</span><div class="track"><div class="bar" style="width:18.5%"></div></div><span class="v">18,5 %</span></div>
-            <div class="row win" title="Qwen3-1.7B entrenado (SFT + GRPO): 56,5 %"><span class="n">Pequeño entrenado</span><div class="track"><div class="bar" style="width:56.5%"></div></div><span class="v">56,5 %</span></div>
-            <div class="row" title="Qwen3.8-27B sin entrenar, perdonando el formato de la respuesta: 67,5 %"><span class="n">Grande (27B)*</span><div class="track"><div class="bar" style="width:67.5%"></div></div><span class="v">67,5 %</span></div>
-            <div class="row" title="Qwen3.8-27B con el código que pide el formato y le devuelve los términos que no existen: 86,5 %"><span class="n">Grande + código**</span><div class="track"><div class="bar" style="width:86.5%"></div></div><span class="v">86,5 %</span></div>
-            <p class="muted" style="font-weight:400;font-size:.85rem">* Perdonando el formato de la respuesta; exigiéndolo, el 27B se queda en el 46 %.<br>** El código le pide el formato y, si da un término que no está en nuestro diccionario de 90, se lo devuelve con la lista. Con el MedDRA completo no se puede dar la lista. El pequeño no tuvo esa comprobación; sin ella, el 27B acierta el 63,5 %.</p>
-          </div>
-
-          <div class="axis"><span></span><div><span>0</span><span>50</span><span>100 %</span></div><span></span></div>
-        </div>
-
-        <div class="chart">
-          <h3>¿Qué pasa si le quitamos una pieza al coordinador?</h3>
-          <div class="group">
-            <p>Preguntas bien resueltas <span>· de 59 del examen</span></p>
-            <div class="row win" title="Sistema completo: 54 de 59"><span class="n">Sistema completo</span><div class="track"><div class="bar" style="width:91.5%"></div></div><span class="v">54</span></div>
-            <div class="row" title="Sin el codificador MedDRA: 52 de 59"><span class="n">Sin MedDRA</span><div class="track"><div class="bar" style="width:88.1%"></div></div><span class="v">52</span></div>
-            <div class="row" title="Sin literatura: 51 de 59"><span class="n">Sin literatura</span><div class="track"><div class="bar" style="width:86.4%"></div></div><span class="v">51</span></div>
-            <div class="row" title="Sin fichas técnicas (RAG): 30 de 59"><span class="n">Sin fichas técnicas</span><div class="track"><div class="bar" style="width:50.8%"></div></div><span class="v">30</span></div>
-          </div>
-          <div class="axis"><span></span><div><span>0</span><span>59</span></div><span></span></div>
-          <p class="muted">Sin las fichas técnicas el coordinador contesta de memoria y se equivoca. Es la pieza imprescindible. Las otras dos ayudan en sus preguntas, pero con 59 preguntas la diferencia no es significativa.</p>
-        </div>
-      </div>
-
-      <div class="more">
-        <div><b>27 / 27</b><span>preguntas generales del examen final (fichas, casos, señales, notificaciones)</span></div>
-        <div><b>11 / 13</b><span>nombres raros y comparativas; 8 / 13 sin las herramientas de nombres</span></div>
-        <div><b>0 / 86</b><span>referencias de PubMed inventadas por el agente de literatura</span></div>
-        <div><b>7 s</b><span>tiempo típico por pregunta (unos 18 000 tokens). Codificar con MedDRA, unos 14 s con el 27B (unos 2 minutos con el 1,7B).</span></div>
-      </div>
-      <div class="more">
-        <div><b>109 → 38</b><span>respuestas del agente del rastreador que no hablaban del fármaco, tras ajustar su prompt (cambio F)</span></div>
-        <div><b>157 / 161</b><span>efectos adversos que sigue encontrando el rastreador con ese cambio: el coste es el 2,5 %</span></div>
-        <div><b>80 → 83 %</b><span>precisión del triaje en su examen con menos ruido del rastreador</span></div>
-        <div><b>14 / 14</b><span>preguntas sobre las etapas (qué encontró el rastreador, qué descartó el triaje); 2 / 14 sin esas herramientas</span></div>
+    <div class="reveal">
+      <h3>Triaje</h3>
+      <p class="prose">La detección determina cuántos de los efectos adversos de la hoja se clasifican como «sí», es un error costoso, ya que un caso perdido no se puede volver a examinar. Por otro lado, la precisión evalúa cuántos de sus «sí» son realmente efectos adversos.</p>
+      <div class="tbl">
+        <table>
+          <caption>Tabla 4. Triaje (Qwen3.8-27B, sin razonamiento).</caption>
+          <thead><tr><th>Sistema</th><th class="num bar">Detección</th><th class="num">Precisión</th><th class="num">Acierto sí/no</th></tr></thead>
+          <tbody>
+            <tr><td>Palabras clave (examen)</td><td class="num bar"><span style="--v:46%">46 % <span class="ci">[36–56]</span></span></td><td class="num">51 % <span class="ci">[40–61]</span></td><td class="num">80 %</td></tr>
+            <tr><td>v0, prompt sencillo (desarrollo)</td><td class="num bar"><span style="--v:82%">82 % <span class="ci">[72–89]</span></span></td><td class="num">75 % <span class="ci">[64–83]</span></td><td class="num">89 %</td></tr>
+            <tr><td>v2 por post (desarrollo)</td><td class="num bar"><span style="--v:90%">90 % <span class="ci">[81–95]</span></span></td><td class="num">92 % <span class="ci">[83–96]</span></td><td class="num">95 %</td></tr>
+            <tr class="best"><td>v2 por post (examen)</td><td class="num bar"><span style="--v:79%">79 % <span class="ci">[69–86]</span></span></td><td class="num">80 % <span class="ci">[70–87]</span></td><td class="num">92 %</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-  </section>
 
-  <section id="aprendizajes">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">5.</span>
-        <h2>Lo que aprendimos</h2>
-      </div>
-      <div class="lessons">
-        <div>
-          <h3>Las reglas en el código pesan más que el prompt</h3>
-          <p>Ante un fármaco inventado, el coordinador daba los datos de uno parecido. Escribirlo en el prompt no bastó; una comprobación en el código, sí.</p>
-        </div>
-        <div>
-          <h3>Un agente solo donde hace falta criterio</h3>
-          <p>Buscar por palabras lo hace el código gratis. El agente solo lee conversaciones. Así encuentra el 98 % de las menciones con la mitad de coste que un agente que lo hace todo.</p>
-        </div>
-        <div>
-          <h3>Entrenar un modelo pequeño triplica su acierto, pero el grande sabe más</h3>
-          <p>Con SFT y GRPO, Qwen3-1.7B pasa del 18,5 % al 56,5 % de términos MedDRA exactos y siempre responde en el formato pedido. El 27B, sin entrenar, acierta más si se le perdona el formato (67,5 %) y sobre todo en términos que el pequeño nunca vio (74 % frente a 38 %). Si el código le pide el formato y le devuelve los términos que no existen, llega al 86,5 %: casi toda la subida viene de esa comprobación, que el pequeño no tuvo (sin ella, el 27B acierta el 63,5 % y la diferencia no es significativa). Por eso la demo codifica con el 27B.</p>
-        </div>
-        <div>
-          <h3>Un examen aparte cambia la historia</h3>
-          <p>El triaje acertaba el 90 % en los datos con los que lo ajustamos y el 79 % en el examen. Sin examen habríamos dado la cifra equivocada.</p>
-        </div>
+    <div class="reveal">
+      <h3>Codificador MedDRA</h3>
+      <p class="prose">Una respuesta es correcta si da todos los Preferred Terms correctos, sin incluir ninguno de más, pero con todos. Esto es verificado por un comprobador en el código. Se evalúa en 200 ejemplos de «examen» y en 100 «fuera de distribución», utilizando términos que el modelo no había visto previamente durante el entrenamiento. En la columna tolerante, las respuestas que no siguen el formato que se pide también se aceptan. El resultado final es quedarse con el modelo de 27B con una verificación en el código en la que se solicita el formato y, si se da un término que no se encuentra en el diccionario, el código devuelve el término junto con los 90 términos válidos para que elija el más parecido. Esto gana en 68 problemas y pierde en 8 contra el 1,7B.</p>
+      <div class="tbl">
+        <table>
+          <caption>Tabla 5. MedDRA.</caption>
+          <thead><tr><th>Modelo</th><th class="num bar">Examen, estricto</th><th class="num">Examen, tolerante</th><th class="num">Fuera de distribución</th></tr></thead>
+          <tbody>
+            <tr><td>Qwen3-1.7B sin entrenar</td><td class="num bar"><span style="--v:18.5%">18,5 %</span></td><td class="num">–</td><td class="num">14 %</td></tr>
+            <tr><td>+ SFT (destilado de Qwen3-4B)</td><td class="num bar"><span style="--v:51.5%">51,5 %</span></td><td class="num">–</td><td class="num">30 %</td></tr>
+            <tr><td>+ SFT + GRPO</td><td class="num bar"><span style="--v:56.5%">56,5 %</span></td><td class="num">56,5 %</td><td class="num">38 %</td></tr>
+            <tr><td>Qwen3.8-27B sin razonamiento</td><td class="num bar"><span style="--v:38%">38 %</span></td><td class="num">60 %</td><td class="num">57 %</td></tr>
+            <tr><td>Qwen3.8-27B con razonamiento</td><td class="num bar"><span style="--v:46%">46 %</span></td><td class="num">67,5 %</td><td class="num">74 %</td></tr>
+            <tr class="best"><td>Qwen3.8-27B + comprobación en el código</td><td class="num bar"><span style="--v:86.5%">86,5 %</span></td><td class="num">86,5 %</td><td class="num">89 %</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-  </section>
 
-  <section id="limites">
-    <div class="wrap">
-      <div class="limits">
-        <div>
-          <div class="sec-head" style="margin-bottom:0">
-            <span class="sec-num">6.</span>
-            <h2>Límites</h2>
-          </div>
-          <ul>
-            <li>Solo hay casos de un fármaco (sertralina) y de una red social en español.</li>
-            <li>El triaje pierde 1 de cada 5 efectos adversos. Con un fármaco nuevo, el lorazepam, pierde más: detecta 10 de 16, y 4 de cada 10 de sus «sí» son efectos adversos. Un prompt con más reglas no lo arregló en el examen.</li>
-            <li>Las hojas de soluciones las anotó un modelo y se contrastaron con el 27B; la revisión humana fue parcial.</li>
-            <li>El diccionario MedDRA del repositorio tiene 90 términos, porque el completo requiere licencia.</li>
-            <li>En las comparativas, a veces consulta solo una ficha técnica.</li>
-          </ul>
-        </div>
-        <div>
-          <div class="sec-head" style="margin-bottom:0">
-            <span class="sec-num">7.</span>
-            <h2>Para llevarlo a producción</h2>
-          </div>
-          <ul>
-            <li>Rastreo diario programado (el vigilante que rastrea y tría solo lo nuevo ya existe), con más fármacos y más redes.</li>
-            <li>Una cola de revisión humana para los casos dudosos.</li>
-            <li>MedDRA completo con licencia.</li>
-            <li>Conexión con el sistema oficial de notificación, siempre con una persona que confirme.</li>
-            <li>Medir el triaje en lotes nuevos, para no ajustarse a los mismos datos.</li>
-          </ul>
-        </div>
+    <div class="reveal">
+      <h3>Coordinador</h3>
+      <p class="prose">Hemos elaborado 105 solicitudes parecidas a las que realizaría un técnico con fichas técnicas, normativa, FAERS, casos y bibliografía. También hemos incluido solicitudes combinadas, imposibles y de ICSR. Utilizamos 46 para el desarrollo y 59 para la evaluación. En el examen, el sistema completo resuelve 54 de 59 (92 %). Para observar qué contribuye cada instrumento, los eliminamos de forma individual: sin RAG, la cifra baja a 30 preguntas acertadas, por lo que se ve que es una herramienta muy importante. Sin MedDRA (52) o sin búsqueda bibliográfica (51), la diferencia no es significativa.</p>
+      <div class="ablation" aria-label="Peticiones del examen resueltas, de 59">
+        <div class="full"><span>Sistema completo</span><span class="t"><i style="--v:91.5%"></i></span><b>54</b></div>
+        <div><span>Sin MedDRA</span><span class="t"><i style="--v:88.1%"></i></span><b>52</b></div>
+        <div><span>Sin búsqueda bibliográfica</span><span class="t"><i style="--v:86.4%"></i></span><b>51</b></div>
+        <div><span>Sin RAG</span><span class="t"><i style="--v:50.8%"></i></span><b>30</b></div>
+      </div>
+      <p class="prose" style="margin-top:1.2rem">En otras 24 preguntas sobre las etapas (qué encontró el rastreador o qué eliminó el triaje), acierta 14 de 14 en el examen, en comparación con 2 de 14 sin las herramientas. Con el sistema completo, ninguna respuesta dio cifras ni citas sin respaldo, mientras que sin RAG 4 de las 59 respuestas dieron los datos de memoria (sin justificación). El 95 % de las citas eran relevantes, y la búsqueda bibliográfica no inventó ninguna de las referencias. Cada pregunta requiere alrededor de 7 segundos y utiliza aproximadamente 18 000 tokens.</p>
+    </div>
+  </div>
+</section>
+
+<section id="analisis">
+  <div class="wrap">
+    <h2>Análisis de resultados</h2>
+    <ul class="points">
+      <li><b>Un agente solo donde hace falta criterio.</b> Buscar por palabras clave lo hace el código sin coste y sin errores, pero leer un diálogo, no. El híbrido incrementa el recall del 70 % al 97–98 %.</li>
+      <li><b>Las garantías en el código pesan más que el prompt.</b> El modelo, después de abrir 2 de 6, comentó que había revisado los hilos, reemplazó un medicamento inventado por uno que era similar, inventó una edad para un ICSR y cambió una reacción por un mensaje poco claro de una herramienta. Cada cosa de estas se ha arreglado verificándolo en el código, en lugar de solicitarlo en el prompt.</li>
+      <li><b>El examen aparte cambia la cifra.</b> El triaje acertaba el 90 % en desarrollo y el 79 % en el examen, fuimos seleccionando sus prompts a partir de los mismos 287 casos para ver cómo cambiaba. En las respuestas que no mencionan el medicamento fue donde más disminuyó, una gran cantidad de ellas no lo mencionaban y el triaje las consideraba como efectos adversos (la precisión bajó del 95 % al 54 %). Por esta razón, incluimos en el rastreador un filtro de respuestas y normas más explícitas.</li>
+      <li><b>Trade-offs medidos.</b> La versión inicial del prompt del triaje disminuía las falsas alarmas, pero se perdían casos. Sin embargo, después la versión final mejora ambos aspectos a la vez. Para el triaje, dejar que el modelo razone antes de responder no hace que mejore y hace que tarde diez veces más. Las reglas y el filtro que se incorporaron al rastreador eliminaron dos tercios de las menciones que no estaban relacionadas con el medicamento, a costa de perder 4 casos de 161 (2,5 %). El 1,7B de MedDRA no requiere servidor, y en principio mejoraba al resto, pero el 27B al verificar el código, alcanza una precisión mayor (86,5 % en comparación con el 56,5 %). El RAG sí que es esencial en el coordinador ya que, si no está, responde de memoria con errores que son difíciles de identificar.</li>
+      <li><b>Al leer lo que hace el agente paso a paso, se encuentran fallos no solo en el sistema, sino también en la medición.</b> Se cortaban los resúmenes de PubMed y uno perdía la excepción que cambiaba la respuesta. También el detector de citas inventadas confundía las fechas con citas, y el corrector del coordinador contaba herramientas inexistentes. Al corregirlos, se modificaron varios números.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="limitaciones" class="tint">
+  <div class="wrap">
+    <h2>Escalabilidad y limitaciones</h2>
+    <div class="two">
+      <div>
+        <h3>Para producción</h3>
+        <p>El rastreo diario ya existe (un supervisor con bloqueo que rastrea y selecciona solamente lo nuevo). Lo que sería necesario es programarlo y extender tanto las redes como los medicamentos. Además, sería necesario tener la versión completa y con licencia del MedDRA (el repositorio utiliza solo 90 términos), una revisión humana para los casos inciertos y la vinculación con el sistema de notificación oficial (siempre con confirmación).</p>
+      </div>
+      <div>
+        <h3>Limitaciones</h3>
+        <p>Los casos pertenecen a una red social en español. También, el triaje no logra identificar 1 de cada 5 efectos secundarios, y aún menos cuando se trata de un medicamento nuevo (lorazepam: detecta 10 de 16, con una precisión del 40 %). Las soluciones han sido escritas gracias a un LLM con revisión humana parcial, lo que puede mejorar con un buen dataset de la materia. Por último, la mayor limitación es la dependencia de los servicios externos, como PubMed, openFDA y Bluesky, para el funcionamiento del sistema.</p>
       </div>
     </div>
-  </section>
-</main>
+  </div>
+</section>
 
 <footer>
-  <div class="wrap">
-    <p><strong>PV-Agents</strong> · Mario, Matteo y Pedro · Máster en Inteligencia Artificial, ICAI · Modelos Generativos Profundos, 2026</p>
-    <p>Código, experimentos y evaluaciones: <a href="https://github.com/MarioAlonsoAlonso/pv-agents" target="_blank" rel="noopener">github.com/MarioAlonsoAlonso/pv-agents</a></p>
-    <p>Los posts son públicos y se anonimizan. Esta página no muestra el texto de ningún post.</p>
+  <div class="wrap grid">
+    <div>
+      <h3>PV-Agents</h3>
+      <ul class="team">
+        <li><b>Mario:</b> rastreador y búsqueda bibliográfica</li>
+        <li><b>Matteo:</b> codificador MedDRA</li>
+        <li><b>Pedro:</b> triaje, coordinador y evaluación del sistema</li>
+      </ul>
+      <p style="margin-top:1.2rem">Proyecto final de Modelos Generativos Profundos, noviembre de 2026.</p>
+    </div>
+    <div>
+      <h3>Para saber más</h3>
+      <ul>
+        <li><a href="https://github.com/MarioAlonsoAlonso/pv-agents">Código en GitHub</a></li>
+        <li><a href="https://github.com/MarioAlonsoAlonso/pv-agents/blob/main/EXPERIMENTS.md">Cuaderno de experimentos</a></li>
+      </ul>
+    </div>
   </div>
 </footer>
+
+<script>
+(() => {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Funnel: count up once on load
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const end = +el.dataset.count;
+    const fmt = (n) => n.toLocaleString("es-ES").replace(/\./g, " ");
+    if (calm) { el.textContent = fmt(end); return; }
+    const t0 = performance.now() + 400, dur = 1400;
+    const tick = (t) => {
+      const k = Math.min(Math.max((t - t0) / dur, 0), 1);
+      el.textContent = fmt(Math.round(end * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // Bars in the result tables fill when they come into view
+  const blocks = document.querySelectorAll(".reveal");
+  if (calm || !("IntersectionObserver" in window)) {
+    blocks.forEach((b) => b.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.25 });
+    blocks.forEach((b) => io.observe(b));
+  }
+
+  // Narrow screens: the text tables become stacked cards, each cell with its column name
+  document.querySelectorAll("table.stack").forEach((t) => {
+    const heads = [...t.querySelectorAll("thead th")].map((th) => th.textContent);
+    t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => td.dataset.label = heads[i]));
+  });
+
+  // Examples: replay the chosen question
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const chat = document.getElementById("chat");
+  const show = (i) => {
+    tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    chat.classList.remove("play");
+    chat.replaceChildren(document.getElementById("ex" + i).content.cloneNode(true));
+    chat.setAttribute("aria-labelledby", "t" + i);
+    void chat.offsetWidth;
+    chat.classList.add("play");
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => show(i));
+    t.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; tabs[n].focus(); show(n); }
+    });
+  });
+  show(0);
+})();
+</script>
 </body>
 </html>
