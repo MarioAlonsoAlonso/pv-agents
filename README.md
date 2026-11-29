@@ -9,7 +9,7 @@ Mario, Matteo y Pedro.
 
 | Landing | Informe (3 páginas) | Presentación | Cuaderno de experimentos |
 |---|---|---|---|
-| [marioalonsoalonso.github.io/pv-agents](https://marioalonsoalonso.github.io/pv-agents/) ([fuente](docs/index.html)) | [`docs/informe_pv_agents.docx`](docs/informe_pv_agents.docx) | [`docs/presentacion_pv_agents.pptx`](docs/presentacion_pv_agents.pptx) | [`EXPERIMENTS.md`](EXPERIMENTS.md) |
+| [marioalonsoalonso.github.io/pv-agents](https://marioalonsoalonso.github.io/pv-agents/) ([fuente](docs/index.html)) | [PDF](docs/informe_pv_agents.pdf) · [Word](docs/informe_pv_agents.docx) | [`docs/presentacion_pv_agents.pptx`](docs/presentacion_pv_agents.pptx) | [`EXPERIMENTS.md`](EXPERIMENTS.md) |
 
 ## Cómo funciona
 
@@ -90,7 +90,7 @@ alternativa sencilla:
 Lo que no funciona tan bien: el triaje pierde 1 de cada 5 efectos adversos, y más con un fármaco
 nuevo (con lorazepam detecta 10 de 16). Y en MedDRA, el 27B sin entrenar acierta más que nuestro
 1,7B (86,5 % con una comprobación en el código), aunque necesita el servidor. El detalle, con
-intervalos y fallos, está en el [informe](docs/informe_pv_agents.docx) y en
+intervalos y fallos, está en el [informe](docs/informe_pv_agents.pdf) y en
 [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## Cómo ejecutarlo
