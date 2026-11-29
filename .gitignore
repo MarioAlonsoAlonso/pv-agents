@@ -52,3 +52,6 @@ Thumbs.db
 reports/crawler_eval.json
 reports/crawler_eval_v*.json
 reports/crawler_dirigido_eval_parcial.json
+
+# Ficheros de bloqueo de Word/PowerPoint mientras un documento está abierto
+~$*
