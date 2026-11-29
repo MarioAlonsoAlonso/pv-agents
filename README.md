@@ -52,7 +52,7 @@ diagrama: [`docs/arquitectura_fuente.html`](docs/arquitectura_fuente.html).
 | Rastreo y triaje por lotes. El coordinador trabaja sobre casos | Que el coordinador lo haga todo en cada pregunta | Respuestas en unos 7 segundos y casos que se pueden auditar. |
 | Seguridad en el código: citas y cifras respaldadas, textos cogidos de la fuente o nombres inexistentes no reemplazados | Reglas solo en el prompt | El prompt no es suficiente, por ejemplo, ante un fármaco inventado, el coordinador daba uno parecido como si fuera lo mismo. |
 | ICSR y trabajos grandes esperan confirmación humana | Ejecutarlos directamente | El modelo llegó a inventar una edad para que un ICSR pudiera superar la validación. |
-| MedDRA con el 27B y una comprobación en el código, como herramienta | El 1,7B entrenado (SFT + GRPO), o como cerebro del agente | El 27B con la comprobación acierta el 86,5 %, frente al 56,5 % del 1,7B. Como cerebro, el 1,7B olvidaba el protocolo. |
+| MedDRA como herramienta | Como cerebro del agente | Como cerebro olvidaba el protocolo. El 27B es la alternativa. |
 
 *Tabla 2. Decisiones principales y alternativas descartadas.*
 
